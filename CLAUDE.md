@@ -561,3 +561,12 @@ portrait ring, and wobbling sticker) when waiting for the page to settle.
   violation for every `select` element, even one built with no style of its
   own, so that one WebKit report is set aside.
 - `npm test` runs every suite.
+
+## Dropdown arrow
+Done 2026-12-26, under the user-level "## Dropdown Arrows: An SVG File" rule,
+copied from TechGeek.support. The contact form's interest select
+(`.forFieSel`) draws `pages/home/select-arrow.svg`, a chevron in `#4a4a5e`,
+the secondary text color, since this site has no muted one. The select also
+sets its own line height: Chromium kept the height it gave the select before
+the web font arrived, 2px off from one load to the next. The security suite's
+headers check fails a `data:` source in the policy.

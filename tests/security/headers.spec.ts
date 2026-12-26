@@ -70,7 +70,7 @@ test.skip( ( { browserName : broNamStr } ) => broNamStr !== 'chromium', 'These c
 
 // #region Headers Checks
 
-test( 'the content security policy allows only the site itself', () => { // What: Content Security Policy Test. Why: A strict policy stops injected or third-party script from running, which limits cross-site scripting. How: This reads the policy, checks each directive it depends on, and checks that it never allows inline or evaluated code or every origin.
+test( 'the content security policy allows only the site itself', () => { // What: Content Security Policy Test. Why: A strict policy stops injected or third-party script from running, which limits cross-site scripting. How: This reads the policy, checks each directive it depends on, and checks that it never allows inline or evaluated code, a data: source, or every origin.
 
 
 	const cspValStr = heaAllFun()[ 'content-security-policy' ] ?? ''; // What: Content-Security-Policy Value String. Why: Each directive is checked in the policy's own text. How: This reads the header, or an empty string if it's missing.
@@ -81,6 +81,7 @@ test( 'the content security policy allows only the site itself', () => { // What
 	expect( cspValStr ).toContain( "form-action 'self'" );     // What: Form Action Assertion. Why: An injected form could post a visitor's details elsewhere. How: This checks the policy names form-action 'self'.
 	expect( cspValStr ).toContain( "frame-ancestors 'none'" ); // What: Frame Ancestors Assertion. Why: A site framing this one could trick visitors into clicks. How: This checks no page may frame it.
 	expect( cspValStr ).toContain( "object-src 'none'" );      // What: Object Source Assertion. Why: Plugins can run code outside the policy. How: This checks none can load.
+	expect( cspValStr ).not.toContain( 'data:' );              // What: No Data Source Assertion. Why: The build ships every image as its own file, so a data: address would only let injected markup carry its own. How: This checks no directive allows one.
 	expect( cspValStr ).not.toContain( 'unsafe-inline' );      // What: No Unsafe Inline Assertion. Why: Allowing inline script or style lets injected markup run. How: This checks the policy never allows it.
 	expect( cspValStr ).not.toContain( 'unsafe-eval' );        // What: No Unsafe Eval Assertion. Why: Evaluated strings run as code. How: This checks the policy never allows it.
 	expect( cspValStr ).not.toMatch( /(^|\s)\*(\s|;|$)/ );     // What: No Wildcard Assertion. Why: A bare * would let any origin load resources. How: This checks no directive allows every origin.
