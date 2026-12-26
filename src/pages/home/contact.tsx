@@ -275,7 +275,7 @@ function ConSecCom () : React.JSX.Element {
 	 * form's fields to Netlify Forms as URL-encoded data, whose form-name
 	 * field tells Netlify which form they belong to. While the request is out,
 	 * the send button is marked disabled, keeping its focus, reads
-	 * "Sending..." instead, and a second submit is ignored. Only an OK answer
+	 * "Sending…" instead, and a second submit is ignored. Only an OK answer
 	 * from Netlify counts as sent: then the thank-you note shows, the fields
 	 * empty, and the note hides again six seconds later. A request that fails
 	 * outright, or one Netlify rejects, keeps the visitor's details in place
@@ -316,7 +316,7 @@ function ConSecCom () : React.JSX.Element {
 
 		setForErrBoo( false ); // What: Error Note Hide Call. Why: A new attempt shouldn't keep showing the last one's error. How: This hides the error note.
 
-		setSenProBoo( true ); // What: Sending Start Call. Why: The visitor should see the message is on its way, and shouldn't send it twice. How: This marks the button disabled, which keeps its focus, and switches its label to "Sending..."
+		setSenProBoo( true ); // What: Sending Start Call. Why: The visitor should see the message is on its way, and shouldn't send it twice. How: This marks the button disabled, which keeps its focus, and switches its label to "Sending…"
 
 
 
@@ -404,7 +404,7 @@ function ConSecCom () : React.JSX.Element {
 
 						<p className={ cssModObj.secSubPar }>{ /* What: Section Subtitle Paragraph Element. Why: Visitors should know Tony welcomes messages. How: This shows two sentences beneath the heading. */ }
 							Tony loves hearing from people who appreciate his work. Reach out directly or drop a
-							note below, and he'll get back to you.
+							note below, and he’ll get back to you.
 						</p>
 
 
@@ -455,7 +455,7 @@ function ConSecCom () : React.JSX.Element {
 
 								<div className={ cssModObj.infLabDiv }>Facebook Page</div>{ /* What: Info Label Div Element. Why: The row says where it goes. How: This shows "Facebook Page". */ }
 
-								<div className={ cssModObj.infValDiv }>Tony's Toppers</div>{ /* What: Info Value Div Element. Why: The page's name is the row's main line. How: This shows it. */ }
+								<div className={ cssModObj.infValDiv }>Tony’s Toppers<span className={ cssModObj.visHidSpa }> (opens in a new tab)</span>{ /* What: Visually Hidden Span Element. Why: A screen reader user should know the link leaves this tab before following it. How: This adds the note to the link's announced name without showing it. */ }</div>{ /* What: Info Value Div Element. Why: The page's name is the row's main line. How: This shows it. */ }
 
 
 							</div>
@@ -597,7 +597,7 @@ function ConSecCom () : React.JSX.Element {
 
 								htmlFor='intFieSel'
 							>{ /* What: Form Field Label Element. Why: The field needs a visible name. How: This labels the interest dropdown. */ }
-								I'm interested in
+								I’m interested in
 							</label>
 
 							<select
@@ -649,7 +649,7 @@ function ConSecCom () : React.JSX.Element {
 
 								name='message'
 
-								placeholder='Tell Tony what you have in mind...'
+								placeholder='Tell Tony what you have in mind…'
 								required
 								value={ forDatObj.message }
 
@@ -682,7 +682,7 @@ function ConSecCom () : React.JSX.Element {
 
 									onAnimationEnd={ errExiObj.endFun }
 								>{ /* What: Form Error Paragraph Element. Why: The visitor needs to know the message didn't go through and what to do next. How: It rises in and fades out when it goes, and the alert region around it has screen readers announce it the moment it appears. */ }
-									Sorry, your message didn't go through. Please try again, or call or text Tony at <a className={ cssModObj.errLinAnc } href='tel:4177330681'>(417) 733-0681</a>.
+									Sorry, your message didn’t go through. Please try again, or call or text Tony at <a className={ cssModObj.errLinAnc } href='tel:4177330681'>(417) 733-0681</a>.
 								</p>
 
 
@@ -707,7 +707,7 @@ function ConSecCom () : React.JSX.Element {
 
 								className={ cssModObj.subLabSpa }
 							>{ /* What: Submit Label Span Element. Why: The label fades to its new text when a message goes out. How: Its key changes with the sending state, so each new label mounts fresh and fades in. */ }
-								{ senProBoo ? 'Sending...' : 'Send Message →' }{ /* What: Send Button Label Expression. Why: The button should show when a message is on its way. How: This reads "Sending..." while a request is out and "Send Message →" otherwise. */ }
+								{ senProBoo ? 'Sending…' : 'Send Message →' }{ /* What: Send Button Label Expression. Why: The button should show when a message is on its way. How: This reads "Sending…" while a request is out and "Send Message →" otherwise. */ }
 							</span>
 
 

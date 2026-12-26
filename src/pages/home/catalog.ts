@@ -109,7 +109,7 @@ const FAI_REC_ARR : FaiRecTyp[] = [ // What: Fair Record Array. Why: The craft f
 
 
 	{ altStr : 'Pen toppers in clear stands on a shelf, with wine stoppers, keychains, and a card about Tony',   catArr : [ 'pen-topper', 'wine-stopper', 'keychain' ],                 filStr : 'booth-1' }, // What: First Booth Row. Why: This photo shows a shop window display of pens and stoppers with keychains below. How: This tags it under "Pen Toppers", "Wine Stoppers", and "Keychains".
-	{ altStr : "A craft fair table of pen toppers, wine stoppers, dog necklaces, keychains, and Tony's cartoon", catArr : [ 'pen-topper', 'wine-stopper', 'keychain', 'dog-necklace' ], filStr : 'booth-2' }, // What: Second Booth Row. Why: This photo shows a full craft fair table. How: This tags it under "Pen Toppers", "Wine Stoppers", "Keychains", and "Dog Necklaces".
+	{ altStr : 'A craft fair table of pen toppers, wine stoppers, dog necklaces, keychains, and Tony’s cartoon', catArr : [ 'pen-topper', 'wine-stopper', 'keychain', 'dog-necklace' ], filStr : 'booth-2' }, // What: Second Booth Row. Why: This photo shows a full craft fair table. How: This tags it under "Pen Toppers", "Wine Stoppers", "Keychains", and "Dog Necklaces".
 	{ altStr : 'Beaded keychains and straw charms beside bagged pens and a framed cartoon of Tony',              catArr : [ 'pen-topper', 'keychain', 'straw-charm' ],                  filStr : 'booth-3' }, // What: Third Booth Row. Why: This photo is a close view of keychains, charms, and pens beside his cartoon. How: This tags it under "Pen Toppers", "Keychains", and "Straw Charms".
 	{ altStr : 'Tony behind his outdoor craft fair table of pen toppers, wine stoppers, and badge reels',        catArr : [ 'pen-topper', 'wine-stopper', 'name-badge-reel' ],          filStr : 'booth-4' }  // What: Fourth Booth Row. Why: This photo shows Tony at his own table outdoors. How: This tags it under "Pen Toppers", "Wine Stoppers", and "Name Badge Reels".
 
@@ -147,7 +147,7 @@ const PHO_ALT_OBJ : Record< string, string > = { // What: Photo Alternative Obje
 	'dog-necklace-10'   : 'A lavender, white, and purple striped beaded dog necklace with a gold ring and a tag',
 	'dog-necklace-11'   : 'Bright beaded dog necklaces with pumpkins, polka dots, and spiderwebs on a black floral cloth',
 	'dog-necklace-12'   : 'A dog necklace of dark beads with a rainbow sheen on a black tablecloth',
-	'dog-necklace-13'   : "Beaded dog necklaces on Tony's outdoor craft fair table, with Tony seated behind it",
+	'dog-necklace-13'   : 'Beaded dog necklaces on Tony’s outdoor craft fair table, with Tony seated behind it',
 	'dog-necklace-14'   : 'A red, green, and clear beaded dog necklace with polka dot beads and the name Luna',
 	'dog-necklace-15'   : 'A lavender, red, and green beaded dog necklace with a silver ring and a stamped tag',
 	'dog-necklace-16'   : 'A pink and purple striped beaded dog necklace with the name Luna',
@@ -163,7 +163,7 @@ const PHO_ALT_OBJ : Record< string, string > = { // What: Photo Alternative Obje
 	'dog-necklace-8'    : 'A dog necklace of blue and rainbow disco beads with a black heart clasp and a tag',
 	'dog-necklace-9'    : 'A dog necklace of large white and opal pearl beads',
 	'keychain-1'        : 'Beaded keychains hanging from a metal stand on a blue craft fair table',
-	'name-badge-reel-1' : "Bagged name badge reels with colorful beads and saying charms, each with a Tony's Toppers card",
+	'name-badge-reel-1' : 'Bagged name badge reels with colorful beads and saying charms, each with a Tony’s Toppers card',
 	'pen-topper-1'      : 'Four bagged beaded pens topped with a skull, a pink bunny, and two saying charms',
 	'pen-topper-10'     : 'Bagged and loose beaded pens in a clear tray and a mug on a blue craft fair table',
 	'pen-topper-11'     : 'Three bagged beaded pens topped with a white bear, a bulldog, and a Faith Over Fear charm',
@@ -179,7 +179,7 @@ const PHO_ALT_OBJ : Record< string, string > = { // What: Photo Alternative Obje
 	'pen-wine-set-2'    : 'Beaded wine stoppers and pens with flowers, hearts, and characters on clear stands',
 	'pen-wine-set-3'    : 'Beaded wine stoppers and pens on a clear stand on a gray grid mat',
 	'phone-grip-1'      : 'A beaded phone grip strap with a black and white bulldog charm and a pink heart bead',
-	'phone-grip-2'      : "Five bagged pastel beaded phone grips, each with a flower bead and a Tony's Toppers card",
+	'phone-grip-2'      : 'Five bagged pastel beaded phone grips, each with a flower bead and a Tony’s Toppers card',
 	'phone-grip-3'      : 'Four bagged beaded phone grips with red, blue, orange, and pink flower beads',
 	'phone-grip-4'      : 'Beaded phone grips with puppy, football, and saying charms laid out on a teal tray',
 	'phone-grip-5'      : 'A lavender beaded phone grip with a flower bead and faceted beads, clipped to a white phone case',

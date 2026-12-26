@@ -326,7 +326,7 @@ function NavBarCom () : React.JSX.Element {
 						alt=''
 					/>{ /* What: Navigation Logo Image Element. Why: The bar opens with the Tony's Toppers mark. How: This shows the mark without its wordmark, since the name sits right beside it, and its empty alt leaves the link announced by that name alone. */ }
 
-					<span>Tony's Toppers</span>{ /* What: Brand Name Span Element. Why: The bar names the business. How: This shows the name beside the mark. */ }
+					<span>Tony’s Toppers</span>{ /* What: Brand Name Span Element. Why: The bar names the business. How: This shows the name beside the mark. */ }
 
 
 				</Link>
@@ -439,7 +439,7 @@ function NavBarCom () : React.JSX.Element {
 							onAuxClick={ auxCloFun }
 							onClick={ cloMenFun }
 						>{ /* What: Menu Facebook Anchor Element. Why: Tony's Facebook page is another way to follow his work. How: This opens the page in a new tab, without giving it access to this one, and closes the menu. */ }
-							Find Tony on Facebook
+							Find Tony on Facebook<span className={ cssModObj.visHidSpa }> (opens in a new tab)</span>{ /* What: Visually Hidden Span Element. Why: A screen reader user should know the link leaves this tab before following it. How: This adds the note to the link's announced name without showing it. */ }
 						</a>
 
 						<p className={ cssModObj.menHomPar }>Handcrafted in Bolivar, Missouri</p>{ /* What: Menu Home Paragraph Element. Why: The menu closes on where Tony makes his pieces. How: This shows his hometown. */ }

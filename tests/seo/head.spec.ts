@@ -97,14 +97,14 @@ test( 'the home page names the town, the pieces, and the business', async ( { pa
 	const desConStr = await curPagObj.locator( 'meta[name="description"]' ).getAttribute( 'content' ) ?? ''; // What: Description Content String. Why: The description's wording and length are both checked. How: This reads the tag's content, or an empty string if it's missing.
 
 
-	await expect( curPagObj ).toHaveTitle( /^Tony's Toppers .*Bolivar, MO$/ );                                 // What: Title Assertion. Why: The title should lead with the business and name its town. How: This checks it starts with the name and ends with the town.
+	await expect( curPagObj ).toHaveTitle( /^Tony’s Toppers .*Bolivar, MO$/ );                                 // What: Title Assertion. Why: The title should lead with the business and name its town. How: This checks it starts with the name and ends with the town.
 	expect( ( await curPagObj.title() ).length ).toBeLessThanOrEqual( 60 );                                    // What: Title Length Assertion. Why: Search listings and link cards cut long titles off. How: This keeps it to 60 characters or fewer.
 	expect( desConStr ).toContain( 'Tony Mawhiney of Bolivar, Missouri' );                                     // What: Description Maker Assertion. Why: The summary should say who makes the pieces and where. How: This checks the description names Tony and his town.
 	expect( desConStr ).toContain( 'beaded pens, wine stoppers, keychains' );                                  // What: Description Pieces Assertion. Why: The summary should name the kinds of pieces Tony makes. How: This checks the description lists them.
 	expect( desConStr.length ).toBeGreaterThanOrEqual( 120 );                                                  // What: Description Minimum Assertion. Why: A summary that's too short wastes the space a listing gives it, and link preview checkers flag one under 120 characters. How: This checks it runs at least 120 characters.
 	expect( desConStr.length ).toBeLessThanOrEqual( 125 );                                                     // What: Description Maximum Assertion. Why: Phones cut a summary off around 125 characters. How: This checks it stays within that.
 	await expect( curPagObj.locator( 'meta[name="description"]' ) ).toHaveCount( 1 );                          // What: Single Description Assertion. Why: React 19 adds a rendered description beside index.html's rather than replacing it, so a page could end up with two. How: This checks the home page has exactly one.
-	await expect( curPagObj.locator( 'meta[name="author"]' ) ).toHaveAttribute( 'content', "Tony's Toppers" ); // What: Author Assertion. Why: A real business's site names the business as its author. How: This checks the author tag.
+	await expect( curPagObj.locator( 'meta[name="author"]' ) ).toHaveAttribute( 'content', 'Tony’s Toppers' ); // What: Author Assertion. Why: A real business's site names the business as its author. How: This checks the author tag.
 	await expect( curPagObj.locator( 'link[rel="canonical"]' ) ).toHaveAttribute( 'href', LIV_URL_STR );       // What: Canonical Assertion. Why: Every address Netlify serves the site at should count as the live one. How: This checks the canonical link names the live address.
 	await expect( curPagObj.locator( 'meta[name="robots"]' ) ).toHaveCount( 0 );                               // What: Indexable Assertion. Why: The home page has to stay findable. How: This checks it carries no robots tag that could keep it out.
 	await expect( curPagObj.getByRole( 'heading', { level : 1 } ) ).toHaveCount( 1 );                          // What: Single Heading Assertion. Why: One h1 tells search engines and screen readers what the page is about. How: This checks there's exactly one.
@@ -121,7 +121,7 @@ test( 'the raw page carries the home title and description for script-free reade
 	const desMatArr = [ ...rawHtmStr.matchAll( /<meta name='description' content='([^']*)'/g ) ].map( ( desMatObj ) => desMatObj[ 1 ] ); // What: Description Match Array. Why: The raw page should carry exactly one description. How: This collects the content of each single-quoted, name-then-content description tag in it.
 
 
-	expect( rawHtmStr.match( /<title>([^<]*)<\/title>/ )?.[ 1 ] ).toBe( "Tony's Toppers | Handmade Beaded Crafts in Bolivar, MO" ); // What: Raw Title Assertion. Why: The raw page should name the home page in full, not the bare site name. How: This checks the title element's text.
+	expect( rawHtmStr.match( /<title>([^<]*)<\/title>/ )?.[ 1 ] ).toBe( 'Tony’s Toppers | Handmade Beaded Crafts in Bolivar, MO' ); // What: Raw Title Assertion. Why: The raw page should name the home page in full, not the bare site name. How: This checks the title element's text.
 	expect( desMatArr ).toHaveLength( 1 );                                                                                          // What: Raw Single Description Assertion. Why: Readers without the script see only what index.html carries. How: This checks there's exactly one such tag.
 	expect( desMatArr[ 0 ].length ).toBeGreaterThanOrEqual( 120 );                                                                  // What: Raw Description Minimum Assertion. Why: Link preview checkers flag a summary under 120 characters. How: This checks the raw description's length.
 	expect( desMatArr[ 0 ].length ).toBeLessThanOrEqual( 125 );                                                                     // What: Raw Description Maximum Assertion. Why: Phones cut a summary off around 125 characters. How: This checks the raw description's length.
@@ -143,10 +143,10 @@ test( 'the built page carries the same head, with valid structured data', async 
 	const ldjTexStr = bltHtmStr.match( /<script type='application\/ld\+json'>([\s\S]*?)<\/script>/ )?.[ 1 ] ?? '';                       // What: Linked-Data-JSON Text String. Why: The structured data has to survive the build as valid JSON. How: This takes the script's contents, or an empty string when it's missing.
 
 
-	expect( bltHtmStr.match( /<title>([^<]*)<\/title>/ )?.[ 1 ] ).toBe( "Tony's Toppers | Handmade Beaded Crafts in Bolivar, MO" ); // What: Built Title Assertion. Why: The shipped page should name the home page in full. How: This checks the title tag's text.
+	expect( bltHtmStr.match( /<title>([^<]*)<\/title>/ )?.[ 1 ] ).toBe( 'Tony’s Toppers | Handmade Beaded Crafts in Bolivar, MO' ); // What: Built Title Assertion. Why: The shipped page should name the home page in full. How: This checks the title tag's text.
 	expect( desMatArr ).toHaveLength( 1 );                                                                                          // What: Built Single Description Assertion. Why: Crawlers that never run the script read only what the shipped page carries. How: This checks there's exactly one description.
 	expect( bltHtmStr ).toContain( `<link href='${ LIV_URL_STR }' rel='canonical' />` );                                            // What: Built Canonical Assertion. Why: The canonical has to reach crawlers that never run the script. How: This checks the built page links the live address as canonical.
-	expect( bltHtmStr ).toMatch( new RegExp( `<meta property='og:image' +content='${ LIV_URL_STR }og-image\\.jpg' />` ) );          // What: Built Preview Image Assertion. Why: Link previews read the image from the shipped page. How: This checks the og:image tag names the live card.
+	expect( bltHtmStr ).toMatch( new RegExp( `<meta property='og:image' +content='${ LIV_URL_STR }og-image-2\\.jpg' />` ) );        // What: Built Preview Image Assertion. Why: Link previews read the image from the shipped page. How: This checks the og:image tag names the live card.
 	expect( JSON.parse( ldjTexStr )[ '@graph' ] ).toHaveLength( 3 );                                                                // What: Built Structured Data Assertion. Why: Invalid JSON would hide the business, Tony, and the site from search engines. How: This parses the script and checks its graph holds the three nodes.
 
 
@@ -173,7 +173,7 @@ test( 'the structured data matches what the page shows', async ( { page : curPag
 	const webNodObj = ldjGraArr.find( ( graNodObj ) => graNodObj[ '@type' ] === 'WebSite' ) ?? {};      // What: WebSite Node Object. Why: The site's details are checked together. How: This finds its node, or an empty object if it's missing.
 
 
-	expect( [ orgNodObj.name, orgNodObj.url, webNodObj.name, webNodObj.url ] ).toEqual( [ "Tony's Toppers", LIV_URL_STR, "Tony's Toppers", LIV_URL_STR ] ); // What: Business Name Assertion. Why: The business and the site have to carry the name and live address the site uses everywhere. How: This checks both nodes' names and addresses.
+	expect( [ orgNodObj.name, orgNodObj.url, webNodObj.name, webNodObj.url ] ).toEqual( [ 'Tony’s Toppers', LIV_URL_STR, 'Tony’s Toppers', LIV_URL_STR ] ); // What: Business Name Assertion. Why: The business and the site have to carry the name and live address the site uses everywhere. How: This checks both nodes' names and addresses.
 	expect( [ orgNodObj.founder?.[ '@id' ], perNodObj.worksFor?.[ '@id' ], webNodObj.publisher?.[ '@id' ] ] ).toEqual( [ perNodObj[ '@id' ], orgNodObj[ '@id' ], orgNodObj[ '@id' ] ] ); // What: Node Links Assertion. Why: Search engines join the nodes by their IDs, so Tony has to be the business's founder and the business the site's publisher. How: This checks each link points at the right node.
 	expect( perNodObj.name ).toBe( 'Tony Mawhiney' );                                        // What: Maker Name Assertion. Why: The person has to be Tony. How: This checks his name.
 	expect( pagTexStr ).toContain( 'Tony Mawhiney' );                                        // What: Maker Shown Assertion. Why: The name in the data has to be visible on the page. How: This checks the page shows it.
@@ -212,7 +212,7 @@ test( 'the 404 page stays out of search results', async ( { page : curPagObj } )
 
 	await expect( curPagObj.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', 'noindex' ); // What: Noindex Assertion. Why: Search engines must leave the page out. How: This checks the robots tag.
 	await expect( curPagObj.locator( 'link[rel="canonical"]' ) ).toHaveCount( 0 );                      // What: No Canonical Assertion. Why: The home page's canonical would claim this page is a copy of it. How: This checks the page has none.
-	await expect( curPagObj ).toHaveTitle( "Page Not Found | Tony's Toppers" );                         // What: Not Found Title Assertion. Why: The page needs a title of its own. How: This checks it.
+	await expect( curPagObj ).toHaveTitle( 'Page Not Found | Tony’s Toppers' );                         // What: Not Found Title Assertion. Why: The page needs a title of its own. How: This checks it.
 	await expect( curPagObj.locator( 'meta[name="description"]' ) ).toHaveCount( 1 );                   // What: Single Description Assertion. Why: Every route should carry exactly one description, and the 404 page keeps index.html's. How: This checks there's exactly one.
 	await expect( curPagObj.getByRole( 'heading', { level : 1 } ) ).toHaveCount( 1 );                   // What: Single Heading Assertion. Why: Every page should have exactly one h1. How: This checks the 404 page has one.
 
@@ -238,7 +238,7 @@ test( 'the social preview tags are complete', async ( { page : curPagObj } ) => 
 	expect( Object.keys( socTagObj ) ).toEqual( expect.arrayContaining( SOC_KEY_ARR ) ); // What: Complete Tags Assertion. Why: A missing tag leaves part of the card blank. How: This checks every required key is present, allowing optional extras.
 	expect( SOC_KEY_ARR.filter( ( socKeyStr ) => !socTagObj[ socKeyStr ] ) ).toEqual( [] ); // What: Filled Tags Assertion. Why: A tag that's present but empty still leaves part of the card blank. How: This lists every required tag with no content, which should be none.
 	expect( [ socTagObj[ 'og:type' ], socTagObj[ 'og:locale' ], socTagObj[ 'twitter:card' ] ] ).toEqual( [ 'website', 'en_US', 'summary_large_image' ] );                                          // What: Fixed Values Assertion. Why: The rule names the type and card layout, and the locale says the card is in US English. How: This checks the three tags hold those values.
-	expect( [ socTagObj[ 'og:image' ], socTagObj[ 'og:url' ], socTagObj[ 'twitter:image' ] ] ).toEqual( [ `${ LIV_URL_STR }og-image.jpg`, LIV_URL_STR, `${ LIV_URL_STR }og-image.jpg` ] );         // What: Absolute URLs Assertion. Why: Scrapers can't resolve a relative address. How: This checks each URL tag names the live HTTPS address.
+	expect( [ socTagObj[ 'og:image' ], socTagObj[ 'og:url' ], socTagObj[ 'twitter:image' ] ] ).toEqual( [ `${ LIV_URL_STR }og-image-2.jpg`, LIV_URL_STR, `${ LIV_URL_STR }og-image-2.jpg` ] );         // What: Absolute URLs Assertion. Why: Scrapers can't resolve a relative address. How: This checks each URL tag names the live HTTPS address.
 	expect( [ socTagObj[ 'og:image:type' ], socTagObj[ 'og:image:width' ], socTagObj[ 'og:image:height' ] ] ).toEqual( [ 'image/jpeg', '1200', '630' ] );                                          // What: Image Facts Assertion. Why: The tags have to describe the file they point at. How: This checks the type and size they give.
 	expect( [ socTagObj[ 'og:title' ], socTagObj[ 'twitter:title' ] ] ).toEqual( [ await curPagObj.title(), await curPagObj.title() ] );                                                           // What: Title Match Assertion. Why: A card should name the page the way its tab does. How: This checks both card titles match the page title.
 	expect( [ socTagObj[ 'og:description' ], socTagObj[ 'twitter:description' ] ] ).toEqual( Array( 2 ).fill( await curPagObj.locator( 'meta[name="description"]' ).getAttribute( 'content' ) ) ); // What: Description Match Assertion. Why: A card should sum the page up the way its search listing does. How: This checks both card descriptions match the page's description.
@@ -252,8 +252,8 @@ test( 'the social preview tags are complete', async ( { page : curPagObj } ) => 
 test( 'the social preview image is a 1,200x630 JPEG under 300 KB', async ( { request : reqCotObj } ) => { // What: Preview Image Test. Why: The social tags promise a 1,200x630 card small enough for WhatsApp. How: This fetches the image, checks its served type and byte count, and reads its size from the JPEG's frame header.
 
 
-	const imaResObj = await reqCotObj.get( '/og-image.jpg' ); // What: Image Response Object. Why: The image has to exist where the tags point. How: This fetches it from the site.
-	const jpeBufObj = await imaResObj.body();                 // What: JPEG Buffer Object. Why: The image's size is written in its frame header. How: This reads the response bytes.
+	const imaResObj = await reqCotObj.get( '/og-image-2.jpg' ); // What: Image Response Object. Why: The image has to exist where the tags point. How: This fetches it from the site.
+	const jpeBufObj = await imaResObj.body();                   // What: JPEG Buffer Object. Why: The image's size is written in its frame header. How: This reads the response bytes.
 
 	let segOffNum = 2; // What: Segment Offset Number. Why: A JPEG's size sits in its frame segment, after a varying run of other segments. How: This starts just past the file's opening marker.
 
@@ -384,7 +384,7 @@ test( 'llms.txt sums up the business as the page does', async ( { page : curPagO
 
 
 	expect( llmResObj.headers()[ 'content-type' ] ).toMatch( /^text\/plain/ );       // What: Plain Text Assertion. Why: The app's page would answer in the file's place if it went missing. How: This checks the type the server sends.
-	expect( llmTexStr ).toMatch( /^# Tony's Toppers\n\n> [^\n]*Bolivar, Missouri/ ); // What: Opening Lines Assertion. Why: The format opens with one top heading, then a summary in a quote. How: This checks both, and that the summary names the town.
+	expect( llmTexStr ).toMatch( /^# Tony’s Toppers\n\n> [^\n]*Bolivar, Missouri/ ); // What: Opening Lines Assertion. Why: The format opens with one top heading, then a summary in a quote. How: This checks both, and that the summary names the town.
 	expect( llmTexStr ).toContain( `](${ LIV_URL_STR })` );                          // What: Home Link Assertion. Why: An assistant should be able to reach the site itself. How: This checks the file links the home page's live address.
 	expect( pagTexStr ).toContain( llmPhoStr );                                      // What: Phone Match Assertion. Why: A wrong number would send callers elsewhere. How: This checks the page shows the file's number.
 	expect( filNamArr.length ).toBeGreaterThan( 1 );                                 // What: Filter Presence Assertion. Why: "All" alone would pass the loop below without checking a kind of piece. How: This checks the page has filters past it.

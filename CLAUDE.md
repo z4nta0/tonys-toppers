@@ -37,6 +37,10 @@ form a shop could build on.
 ## Content
 Decided 2026-10-10. Claude drafts the product photos' alt text and an About
 paragraph covering all 8 categories, and the user confirms them for accuracy.
+- **Curly quotes and apostrophes** (done 2026-12-26, under the user-level Copy
+  rules): everything a visitor reads or hears uses ’ “ ” and …, the title,
+  tags, structured data, alt text, `llms.txt`, and preview card included. Both
+  fonts have all of them. Comments, docs, and test titles stay straight.
 - **The license** (since 2026-12-26) is the user-level client one, in
   `LICENSE.md`: the code is Gary S. Walton's, Tony may use it freely for his
   site, and his name, photos, and words are his. It replaced an MIT license.
@@ -410,7 +414,8 @@ passes on `close-out`.
     - **Social previews and favicon set**: done 2026-10-10. `npm run og-image`
       captures `design/og-image/card.html` (Tony's cartoon, the name in the
       heavy serif, and "Handmade in Bolivar, MO" on the hero's highlight bar,
-      over the hero's cream wash and glows) as `public/og-image.jpg`. Tony's
+      over the hero's cream wash and glows) as `public/og-image-2.jpg`
+      (renamed 2026-12-26, when its apostrophe turned curly). Tony's
       cartoon stands in for the logo the Social Previews rule asks the card to
       be built from (decided 2026-10-30 by the user), since he is the brand.
       It's a JPEG at quality 90 (about 63 KB), since as a PNG the washes and
@@ -483,7 +488,8 @@ portrait ring, and wobbling sticker) when waiting for the page to settle.
 - `npm run test:accessibility`: the pre-commit accessibility scan. axe-core
   checks each state against WCAG 2.2 A and AA plus best practices
   (`axe.spec.ts`), and scripted checks (`scripted.spec.ts`) cover link and
-  button names (a decorative arrow or emoji in a name fails), a Tab walk
+  button names (a decorative arrow or emoji in a name fails, and so does a new
+  tab link that doesn't say so, added 2026-12-26), a Tab walk
   (order, traps, focus on screen, uncovered, and visible), reflow at 320px,
   and motion under reduced motion, both what's playing and every element's and
   layer's computed transitions and animations, so a reduced-motion variant

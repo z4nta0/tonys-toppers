@@ -1,16 +1,16 @@
-# Tony's Toppers
+# Tony’s Toppers
 
-> Tony's Toppers is the handmade craft business of Tony Mawhiney, an artist and crafter with Down syndrome in Bolivar, Missouri. He designs and beads every piece by hand and sells them at craft fairs around the area.
+> Tony’s Toppers is the handmade craft business of Tony Mawhiney, an artist and crafter with Down syndrome in Bolivar, Missouri. He designs and beads every piece by hand and sells them at craft fairs around the area.
 
 - Phone: (417) 733-0681
 - Facebook: https://www.facebook.com/profile.php?id=61560009400871
 - Pieces: pen toppers, wine stoppers, keychains, dog necklaces, car freshies, name badge reels, phone grips, and straw charms
-- Buying: at craft fairs, or by asking Tony through the site's contact form, since the site has no online shop
+- Buying: at craft fairs, or by asking Tony through the site’s contact form, since the site has no online shop
 
 ## Pages
 
-- [Home](https://tonystoppers.com/): The whole site on one page, with Tony's collection, his craft fair booths, his story, and his contact details.
+- [Home](https://tonystoppers.com/): The whole site on one page, with Tony’s collection, his craft fair booths, his story, and his contact details.
 - [Products](https://tonystoppers.com/#products): Photos of the pieces, which a visitor can filter by kind.
-- [Craft Fairs](https://tonystoppers.com/#fairs): Photos of Tony's booth.
+- [Craft Fairs](https://tonystoppers.com/#fairs): Photos of Tony’s booth.
 - [About Tony](https://tonystoppers.com/#about): Who Tony is and how the business grew.
 - [Contact](https://tonystoppers.com/#contact): His phone number, Facebook page, and contact form.

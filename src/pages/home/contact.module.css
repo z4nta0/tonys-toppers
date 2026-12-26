@@ -258,6 +258,9 @@
 
 }
 
+
+/* #region infValDiv */
+
 .infValDiv { /* What: Info Value Div. Why: The number, page name, or town is the row's main line. How: This sets it large in the semibold cream serif, easing its hover color. */
 
 
@@ -289,6 +292,21 @@
 
 
 }
+
+.visHidSpa { /* What: Visually Hidden Span. Why: The Facebook row's new tab note is for screen reader users only. How: This shrinks the span to a clipped single pixel, out of view but still read aloud. */
+
+
+	clip-path   : inset( 50% );
+	height      : 1px;
+	overflow    : hidden;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+/* #endregion infValDiv */
 
 /* #endregion infRowAnc */
 

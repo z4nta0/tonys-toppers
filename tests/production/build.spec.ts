@@ -195,7 +195,7 @@ test( 'the 404 page has a raw page of its own', async ( { page : curPagObj, requ
 
 	await curPagObj.goto( '/404.html' ); // What: Page Open Call. Why: vite preview ignores Netlify's rules, so the file is opened by name. How: This loads it, an address the app's router doesn't know either.
 
-	await expect( curPagObj ).toHaveTitle( "Page Not Found | Tony's Toppers" ); // What: Not Found Title Assertion. Why: The app inside has to show the 404 page. How: This waits for its title.
+	await expect( curPagObj ).toHaveTitle( 'Page Not Found | Tony’s Toppers' ); // What: Not Found Title Assertion. Why: The app inside has to show the 404 page. How: This waits for its title.
 
 	expect( rawHtmStr ).toContain( "<div id='appMouDiv'>" ); // What: App Mount Assertion. Why: An empty answer would pass the checks below without proving anything. How: This checks the raw page holds the app's mount point.
 	expect( rawHtmStr ).not.toContain( 'canonical' );          // What: No Canonical Assertion. Why: The canonical names the home page. How: This checks the raw page has none.
