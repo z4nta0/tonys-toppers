@@ -22,10 +22,10 @@
 
 // #region Helpers
 
-// #region tokPxlFun
+// #region tokPixFun
 
 /**
- * tokPxlFun = Token Pixel Function
+ * tokPixFun = Token Pixel Function
  *
  * @summary
  * A length token's size in pixels, as the page itself resolves it. A custom
@@ -44,12 +44,12 @@
  *
  * @example
  * ```ts
- * tokPxlFun('--nav-bar-hei') // => about 83.483
+ * tokPixFun('--nav-bar-hei') // => about 83.483
  * ```
  *
 */
 
-const tokPxlFun = ( tokNamStr : string ) : number => { // What: Token Pixel Function. Why: A distance in JavaScript should read the same token the stylesheet sizes the thing it clears with. How: This resolves the token through a hidden probe's height.
+const tokPixFun = ( tokNamStr : string ) : number => { // What: Token Pixel Function. Why: A distance in JavaScript should read the same token the stylesheet sizes the thing it clears with. How: This resolves the token through a hidden probe's height.
 
 
 	const proCurEle = document.createElement( 'div' ); // What: Probe Current Element. Why: The probe's height is read from its laid-out box, so it has to be in the page. How: This creates an empty div to size by the token.
@@ -73,7 +73,7 @@ const tokPxlFun = ( tokNamStr : string ) : number => { // What: Token Pixel Func
 
 };
 
-// #endregion tokPxlFun
+// #endregion tokPixFun
 
 // #endregion Helpers
 
@@ -81,7 +81,7 @@ const tokPxlFun = ( tokNamStr : string ) : number => { // What: Token Pixel Func
 
 // #region Exports
 
-export { tokPxlFun }; // What: Named Export. Why: JavaScript that needs the size of a length token reads it here rather than as a free-standing literal. How: This exports tokPxlFun.
+export { tokPixFun }; // What: Named Export. Why: JavaScript that needs the size of a length token reads it here rather than as a free-standing literal. How: This exports tokPixFun.
 
 // #endregion Exports
 
