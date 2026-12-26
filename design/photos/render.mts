@@ -18,16 +18,18 @@ import { writeFileSync } from 'node:fs';          // What: Write File Sync. Why:
  * render.mts = Photo Renderer
  *
  * @summary
- * Rebuilds every photo the site shows from the originals in this folder:
- * the product photos in products/, written as WebP into src/assets/products,
- * and Tony's cartoon and portrait, written into src/pages/home. Each photo is
- * cropped where CRO_BOX_OBJ says (booth-1 is a phone screenshot, cropped to
- * the photo inside it), then written as three copies, a small and a medium one
- * for the screens that need fewer pixels and a full one, which the page offers
- * the browser by width. Each copy is scaled down to fit its box, never scaled
- * up, and the full one is no more than three times the largest size the site
- * shows it at. Each is encoded at the lowest quality that shows no difference
- * from the original at the size it's drawn. It then writes
+ * Rebuilds every photo the site shows from the originals in this folder: the
+ * product photos in products/, written as WebP into src/assets/products, and
+ * Tony's cartoon and portrait, written into src/pages/home. A piece's photo is
+ * cropped to a square, so every product card shows one the same way, at its
+ * middle unless CRO_BOX_OBJ names a better part, and any other photo is
+ * cropped only where that table says (booth-1 is a phone screenshot, cropped
+ * to the photo inside it). Each is then written as three copies, a small and a
+ * medium one for the screens that need fewer pixels and a full one, which the
+ * page offers the browser by width. Each copy is scaled down to fit its box,
+ * never scaled up, and the full one is no more than three times the largest
+ * size the site shows it at. Each is encoded at the lowest quality that shows
+ * no difference from the original at the size it's drawn. It then writes
  * src/pages/home/photo-sizes.ts, the full copy's width and height and the
  * smaller copies' widths, which the page's img elements read so nothing shifts
  * while photos load and the browser can choose between the copies. Run it with
@@ -84,12 +86,12 @@ const BOX_REC_OBJ : Record< string, KinRecTyp > = { // What: Box Record Object. 
 
 	},
 
-	'product' : { // What: Product Boxes. Why: A product card's frame is about 281 by 375px on a 1,920px screen, growing on wider ones, and about 177px wide on a phone, and the photo fits inside it. How: This caps each copy at a 3:4 frame, three times its 1,920px size, a dense phone's needs, and a mid-range phone's.
+	'product' : { // What: Product Boxes. Why: A product card shows its photo as a square about 281px wide on a 1,920px screen, growing on wider ones, and about 177px on a phone. How: This caps the widths at three times the 1,920px size, a dense phone's needs, and a mid-range phone's.
 
 
-		larObj : { heiNum : 1125, widNum : 843 }, // What: Large Object. Why: Dense wide screens need the most pixels. How: This caps the photo at three times its 1,920px frame.
-		medObj : { heiNum : 747,  widNum : 560 }, // What: Medium Object. Why: The densest phones draw the frame about 166px wide at 3x, and a dense 1,920px screen about 272px at 2x. How: This caps the photo at a frame that covers both.
-		smaObj : { heiNum : 437,  widNum : 328 }  // What: Small Object. Why: PageSpeed's test phone draws the frame about 310 pixels wide. How: This caps the photo at a frame just over it.
+		larObj : { heiNum : Infinity, widNum : 843 }, // What: Large Object. Why: Dense wide screens need the most pixels. How: This caps the width alone.
+		medObj : { heiNum : Infinity, widNum : 560 }, // What: Medium Object. Why: The densest phones draw the photo about 166px wide at 3x, and a dense 1,920px screen about 272px at 2x. How: This caps the width alone.
+		smaObj : { heiNum : Infinity, widNum : 328 }  // What: Small Object. Why: PageSpeed's test phone draws the photo about 310 pixels wide. How: This caps the width alone.
 
 
 	}
@@ -111,11 +113,19 @@ const COP_REC_ARR : CopRecTyp[] = [ // What: Copy Record Array. Why: Every photo
 
 type CroBoxTyp = { heiNum : number, lefNum : number, topNum : number, widNum : number }; // What: Crop Box Type. Why: A crop keeps one rectangle of the original. How: This names its height, left edge, top edge, and width in the original's pixels.
 
-const CRO_BOX_OBJ : Record< string, CroBoxTyp > = { // What: Crop Box Object. Why: An original can carry more than the photo itself, such as booth-1's phone screenshot. How: This maps a file name to the rectangle to keep.
+const CRO_BOX_OBJ : Record< string, CroBoxTyp > = { // What: Crop Box Object. Why: An original can carry more than the photo itself, such as booth-1's phone screenshot, and a piece can sit away from its photo's middle. How: This maps a file name to the rectangle to keep, a square for every piece.
 
 
-	'booth-1'      : { heiNum : 1260, lefNum : 0, topNum : 394, widNum : 946 }, // What: Booth 1 Crop. Why: booth-1 is a phone screenshot, with the status bar and share buttons above the photo and the phone's controls below it. How: This keeps the photo, measured where the black frame around it ends.
-	'tony-cartoon' : { heiNum : 896,  lefNum : 0, topNum : 224, widNum : 896 }  // What: Tony Cartoon Crop. Why: The hero's round frame shows only the cartoon's middle square, so the rest would be downloaded unseen. How: This keeps that square, the part the stylesheet's centered cover crop shows.
+	'booth-1'         : { heiNum : 1260, lefNum : 0,   topNum : 394, widNum : 946  }, // What: Booth 1 Crop. Why: booth-1 is a phone screenshot, with the status bar and share buttons above the photo and the phone's controls below it. How: This keeps the photo, measured where the black frame around it ends.
+	'car-freshie-5'   : { heiNum : 1179, lefNum : 0,   topNum : 360, widNum : 1179 }, // What: Car Freshie 5 Crop. Why: A centered square would cut the paw print's lower edge. How: This keeps the square around the paw.
+	'dog-necklace-17' : { heiNum : 661,  lefNum : 0,   topNum : 0,   widNum : 661  }, // What: Dog Necklace 17 Crop. Why: A centered square would lose the clasp at the photo's left. How: This keeps the left square.
+	'pen-topper-2'    : { heiNum : 1179, lefNum : 0,   topNum : 205, widNum : 1179 }, // What: Pen Topper 2 Crop. Why: A centered square would cut through the name at the card's top and the pens' tips. How: This keeps the square that starts just below the name and shows the pens whole.
+	'pen-wine-set-3'  : { heiNum : 600,  lefNum : 330, topNum : 20,  widNum : 600  }, // What: Pen And Wine Set 3 Crop. Why: The photo has a white margin with rounded corners, and a square has to choose between its two halves. How: This keeps a square inside the margin that shows both the stoppers and the pens.
+	'phone-grip-1'    : { heiNum : 935,  lefNum : 0,   topNum : 30,  widNum : 935  }, // What: Phone Grip 1 Crop. Why: A centered square would cut the bulldog's head. How: This keeps the square around the bulldog.
+	'phone-grip-5'    : { heiNum : 900,  lefNum : 50,  topNum : 370, widNum : 900  }, // What: Phone Grip 5 Crop. Why: The photo has a white margin with rounded corners. How: This keeps a square inside the margin, centered on the flower.
+	'phone-grip-8'    : { heiNum : 656,  lefNum : 0,   topNum : 440, widNum : 656  }, // What: Phone Grip 8 Crop. Why: The bulldog and its heart mounts sit above the photo's middle. How: This keeps the square around them.
+	'tony-cartoon'    : { heiNum : 896,  lefNum : 0,   topNum : 224, widNum : 896  }, // What: Tony Cartoon Crop. Why: The hero's round frame shows only the cartoon's middle square, so the rest would be downloaded unseen. How: This keeps that square, the part the stylesheet's centered cover crop shows.
+	'wine-stopper-1'  : { heiNum : 1020, lefNum : 98,  topNum : 46,  widNum : 1020 }  // What: Wine Stopper 1 Crop. Why: The photo has a white margin with rounded corners. How: This keeps a square inside the margin.
 
 
 };
@@ -207,14 +217,16 @@ for ( const souFilStr of SOU_FIL_ARR ) { // What: Source File Loop. Why: Each or
 
 
 	const filNamStr = souFilStr.slice( souFilStr.lastIndexOf( '/' ) + 1, -4 );                                             // What: File Name String. Why: The photo is keyed by its name without folder or extension. How: This cuts both off.
-	const kinRecObj = BOX_REC_OBJ[ boxKeyFun( filNamStr ) ];                                                               // What: Kind Record Object. Why: The photo's copies fit into its kind's boxes. How: This looks them up by kind.
+	const kinKeyStr = boxKeyFun( filNamStr );                                                                              // What: Kind Key String. Why: The photo's kind decides its boxes and whether it's cropped square. How: This reads the kind from the file name.
+	const kinRecObj = BOX_REC_OBJ[ kinKeyStr ];                                                                            // What: Kind Record Object. Why: The photo's copies fit into its kind's boxes. How: This looks them up by kind.
 	const souUrlStr = `data:image/jpeg;base64,${ readFileSync( `${ PHO_DIR_STR }${ souFilStr }` ).toString( 'base64' ) }`; // What: Source URL String. Why: A canvas drawn from a file URL can't be read back, while one drawn from data can. How: This hands the original to the page as a data URL.
-	const croBoxObj = CRO_BOX_OBJ[ filNamStr ] ?? null;                                                                    // What: Crop Box Object. Why: Only some photos are cropped. How: This reads the photo's crop, or null.
+	const croBoxObj = CRO_BOX_OBJ[ filNamStr ] ?? null;                                                                    // What: Crop Box Object. Why: Only some photos name the part to keep. How: This reads the photo's crop, or null.
+	const isaSquBoo = kinKeyStr === 'product';                                                                             // What: Is-A Square Boolean. Why: Every product card shows its photo as a square. How: This is true for a piece's photo.
 
 
 	const copConArr = COP_REC_ARR.map( ( copRecObj ) => ({ ...kinRecObj[ copRecObj.boxStr ], quaNum : copRecObj.quaNum }) ); // What: Copy Config Array. Why: The page that encodes can't read this script's tables. How: This gives each copy's box and quality, smallest copy first.
 
-	const encResArr = await encPagObj.evaluate( async ( [ souUrlStr, croBoxObj, copConArr ] ) => { // What: Encode Result Array. Why: The browser crops, scales, and encodes the photo's copies. How: This decodes the original, draws the kept part onto a canvas at each copy's fitted size, and returns each one's WebP data and size.
+	const encResArr = await encPagObj.evaluate( async ( [ souUrlStr, croBoxObj, isaSquBoo, copConArr ] ) => { // What: Encode Result Array. Why: The browser crops, scales, and encodes the photo's copies. How: This decodes the original, draws the kept part onto a canvas at each copy's fitted size, and returns each one's WebP data and size.
 
 
 		const souImaEle = new Image(); // What: Source Image Element. Why: The original has to be decoded before it's drawn. How: This creates an image to load it into.
@@ -226,7 +238,12 @@ for ( const souFilStr of SOU_FIL_ARR ) { // What: Source File Loop. Why: Each or
 		await souImaEle.decode(); // What: Source Decode Wait. Why: Drawing an undecoded image draws nothing. How: This waits until it's ready.
 
 
-		const croUseObj = croBoxObj ?? { heiNum : souImaEle.naturalHeight, lefNum : 0, topNum : 0, widNum : souImaEle.naturalWidth }; // What: Crop Used Object. Why: An uncropped photo keeps all of itself. How: This uses the crop, or the whole image.
+		const { naturalHeight : ownHeiNum, naturalWidth : ownWidNum } = souImaEle; // What: Own Height Number. Why: The part kept is measured from the whole photo. How: This is the original's height. // What: Own Width Number. Why: The part kept is measured from the whole photo. How: This is the original's width.
+
+		const kepHeiNum = isaSquBoo ? Math.min( ownHeiNum, ownWidNum ) : ownHeiNum; // What: Kept Height Number. Why: A square is as large as the photo allows. How: This is the shorter side for a piece, or the whole height.
+		const kepWidNum = isaSquBoo ? Math.min( ownHeiNum, ownWidNum ) : ownWidNum; // What: Kept Width Number. Why: A square is as large as the photo allows. How: This is the shorter side for a piece, or the whole width.
+
+		const croUseObj = croBoxObj ?? { heiNum : kepHeiNum, lefNum : ( ownWidNum - kepWidNum ) / 2, topNum : ( ownHeiNum - kepHeiNum ) / 2, widNum : kepWidNum }; // What: Crop Used Object. Why: A photo with no crop of its own keeps its middle. How: This uses the crop, or the kept size centered in the photo.
 
 
 
@@ -267,7 +284,7 @@ for ( const souFilStr of SOU_FIL_ARR ) { // What: Source File Loop. Why: Each or
 		} );
 
 
-	}, [ souUrlStr, croBoxObj, copConArr ] as const ); // What: Encode Arguments. Why: The page can't read this script's variables. How: This passes the original, its crop, and its copies' boxes and qualities in. // What: Type Assertion Note. Why: Without it the array widens to one mixed type, so the page function's destructured parameters lose their own types. How: as const keeps it a readonly tuple, so each parameter is typed by its position.
+	}, [ souUrlStr, croBoxObj, isaSquBoo, copConArr ] as const ); // What: Encode Arguments. Why: The page can't read this script's variables. How: This passes the original, its crop, whether it's kept square, and its copies' boxes and qualities in. // What: Type Assertion Note. Why: Without it the array widens to one mixed type, so the page function's destructured parameters lose their own types. How: as const keeps it a readonly tuple, so each parameter is typed by its position.
 
 
 

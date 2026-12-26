@@ -78,20 +78,28 @@ writes resized WebP copies into `src/`, at quality 0.85, plus
 Each is about three times its display size on a 1,920px screen, never more
 than three times the largest size it's shown at (decided 2026-10-29, up from
 twice, for the densest phone screens, taking the photos from 2,698 KB to 4,892
-KB): a product photo fits within 843 by 1,125px, a booth shot within 1,044px
+KB): a product photo is 843px square at most, a booth shot within 1,044px
 wide, and the cartoon within 896px, never enlarged past its original, while
 the portrait keeps its 756px. Adding or replacing a photo means dropping the
 original in and rerunning the script. Since 2026-12-26 each photo also has a
 small copy (328px wide at most, quality 0.7) and a medium one (560px,
 quality 0.75), which phones and most laptops load instead of the full copy
 (see "## Page speed"), and the cartoon is cropped to the 896px square its
-round frame shows. The three copies of every photo come to 7,477 KB in the
+round frame shows. The three copies of every photo come to 6,926 KB in the
 repo, of which a visitor loads one copy each. Tony's cartoon stays lossy like the
 photos (decided 2026-10-29): its original is a JPEG with halftone texture
 rather than flat artwork, and lossless came to 751 KB against 69 KB with no
 difference visible at 3x zoom. The logo and favicon come from the existing
 SVGs (`logo.svg`, `logo-no-text.svg`), and `npm run icons` renders the raster
 icons from `public/favicon.svg`.
+
+**Every product card shows its photo the same way** (decided 2026-12-26 by the
+user): a square, as wide as the card, with the frame's cream showing as an equal
+band above and below it, whatever shape the photo was taken in. The script does
+the cropping, keeping a photo's middle square unless `CRO_BOX_OBJ` names a
+better one (such as a paw print the middle would cut), and the
+stylesheet crops the booth shots, whose files keep their own shape for the
+gallery.
 
 ## Horizontal layout
 Decided 2026-10-10 by the user after comparing the current numbers with the

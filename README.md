@@ -56,12 +56,12 @@ npm run preview
 The photos, the social preview card, and the icons are all rendered by scripts, so they can be rebuilt whenever something changes:
 
 ```bash
-npm run photos    # resizes design/photos/ into three WebP copies each in src/, so every screen loads the smallest that looks sharp, and writes their sizes to src/pages/home/photo-sizes.ts
+npm run photos    # resizes design/photos/ into three WebP copies each in src/, each piece cropped to a square, so every screen loads the smallest that looks sharp, and writes their sizes to src/pages/home/photo-sizes.ts
 npm run og-image  # captures design/og-image/card.html as public/og-image.jpg
 npm run icons     # renders favicon.ico, the PNG icons, and the Apple touch icon from public/favicon.svg
 ```
 
-To add a product photo, drop the original into `design/photos/products/`, named after its category and the next number (`keychain-2.jpg`), run `npm run photos`, and give it a description in `PHO_ALT_OBJ` in `src/pages/home/catalog.ts`. The catalog reads each category's photos straight from the folder. Apps cache a link's preview card for days, so a changed card should get a new file name (`og-image-2.jpg`), with every tag in `index.html` that points at it updated.
+To add a product photo, drop the original into `design/photos/products/`, named after its category and the next number (`keychain-2.jpg`), run `npm run photos`, and give it a description in `PHO_ALT_OBJ` in `src/pages/home/catalog.ts`. The script keeps the middle square of the photo; when the piece sits elsewhere, name the square to keep in `CRO_BOX_OBJ` in `design/photos/render.mts`. The catalog reads each category's photos straight from the folder. Apps cache a link's preview card for days, so a changed card should get a new file name (`og-image-2.jpg`), with every tag in `index.html` that points at it updated.
 
 ## Project structure
 

@@ -252,7 +252,7 @@ function ProSecCom () : React.JSX.Element {
 
 							<div className={ cssModObj.proTagDiv }>{ proRecObj.labStr }</div>{ /* What: Product Tag Div Element. Why: A tag over the photo names what kind of piece it shows. How: This shows the record's label. */ }
 
-							<div className={ cssModObj.proFraDiv }>{ /* What: Product Frame Div Element. Why: Every photo sits in the same portrait frame. How: This frames the photo at a 3:4 shape. */ }
+							<div className={ cssModObj.proFraDiv }>{ /* What: Product Frame Div Element. Why: Every photo sits in the same portrait frame. How: This holds the photo, square, in a 3:4 frame. */ }
 
 
 								<img
