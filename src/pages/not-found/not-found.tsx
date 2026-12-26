@@ -74,7 +74,7 @@ function NotFouCom () : React.JSX.Element {
 		<>{ /* What: Not Found Fragment. Why: The page's head tags and its section render together. How: This groups them without adding an element. */ }
 
 
-			<title>Page Not Found | Tony's Toppers</title>{ /* What: Page Title Element. Why: A visitor's tab and history should say the address they tried doesn't exist. How: React 19 moves this title into the document head while the page is shown. */ }
+			<title>Page Not Found | Tony’s Toppers</title>{ /* What: Page Title Element. Why: A visitor's tab and history should say the address they tried doesn't exist. How: React 19 moves this title into the document head while the page is shown. */ }
 
 			<meta
 				name='robots'
@@ -99,7 +99,7 @@ function NotFouCom () : React.JSX.Element {
 					</h1>
 
 					<p className={ cssModObj.nofLedPar }>{ /* What: Not-Found Lede Paragraph Element. Why: The page points the visitor back to what the site is about. How: This shows one sentence in the soft ink color. */ }
-						That page doesn't exist, but Tony's pens and stoppers do.
+						That page doesn’t exist, but Tony’s pens and stoppers do.
 					</p>
 
 					<div className={ cssModObj.nofActDiv }>{ /* What: Not-Found Actions Div Element. Why: The page's two ways onward sit together. How: This holds the home and collection buttons side by side, wrapping onto two lines at about 342px wide and below. */ }

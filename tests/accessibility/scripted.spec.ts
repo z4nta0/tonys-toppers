@@ -22,18 +22,19 @@ import type { Page } from '@playwright/test'; // What: Page. Why: The helpers th
  * @summary
  * The accessibility checks axe-core can't make, run in whichever engine the
  * project runs, most of them on every page state. Names: every link and button
- * in the accessibility tree has a name, and no name carries a decorative glyph
- * such as an arrow. Keyboard: a Tab walk from the top of the page reaches its
- * end without getting trapped, never moves backwards through the document, and
- * lands only on stops that are on screen, not covered by anything else, and
- * visibly changed by focus. Reflow: at 320px wide, WCAG's narrowest reflow
- * width, nothing scrolls sideways. Motion: with reduced motion requested, no
- * animation is still running once the state has settled, and no element's
- * computed styles would still move. Form: the thank-you and error notes each
- * speak through a live region that's in the page, empty, from the first
- * render, and the send button keeps focus while a message goes out. A name,
- * keyboard, or motion style failure lists every problem it found, naming the
- * element in each except the positive tabindex count and a keyboard trap.
+ * in the accessibility tree has a name, no name carries a decorative glyph
+ * such as an arrow, and a link that opens a new tab says so. Keyboard: a Tab
+ * walk from the top of the page reaches its end without getting trapped, never
+ * moves backwards through the document, and lands only on stops that are on
+ * screen, not covered by anything else, and visibly changed by focus. Reflow:
+ * at 320px wide, WCAG's narrowest reflow width, nothing scrolls sideways.
+ * Motion: with reduced motion requested, no animation is still running once
+ * the state has settled, and no element's computed styles would still move.
+ * Form: the thank-you and error notes each speak through a live region that's
+ * in the page, empty, from the first render, and the send button keeps focus
+ * while a message goes out. A name, keyboard, or motion style failure lists
+ * every problem it found, naming the element in each except the positive
+ * tabindex count and a keyboard trap.
  *
  * Sections:
  *  - Constants
@@ -50,6 +51,7 @@ import type { Page } from '@playwright/test'; // What: Page. Why: The helpers th
 
 const GLY_DEC_REG = /[←↑→↓·•]|\p{Extended_Pictographic}/u; // What: Glyph Decorative Regular Expression. Why: A decorative glyph inside a name becomes part of the control's announced name, such as a right arrow. How: This matches the arrows and dots a decorative glyph would add to a name, plus any emoji or pictograph.
 const REF_WID_NUM = 320;                                   // What: Reflow Width Number. Why: WCAG's reflow criterion asks for no sideways scrolling at 320 CSS pixels, the width of 1,280px at 400% zoom. How: This is the viewport width the reflow check opens each state at.
+const TAB_HIN_REG = /in a new tab\)/;                      // What: Tab Hint Regular Expression. Why: A link that opens a new tab has to say so in its announced name. How: This matches the note's closing words, such as "(opens in a new tab)".
 const TAB_MAX_NUM = 80;                                    // What: Tab Maximum Number. Why: A keyboard trap would otherwise keep the walk going forever. How: This caps the walk at far more Tab presses than the site has stops.
 
 // #endregion Constants
@@ -143,8 +145,9 @@ async function forFilFun ( curPagObj : Page ) : Promise< void > {
  *
  * @summary
  * Reads the page's accessibility tree, the same tree a screen reader reads,
- * and returns a problem for every link or button with no name, and for every
- * one whose name contains a decorative glyph that should have been hidden.
+ * and returns a problem for every link or button with no name, for every one
+ * whose name contains a decorative glyph that should have been hidden, and
+ * for every shown link that opens a new tab without saying so in its name.
  * Elements hidden from assistive technology don't appear in the tree, so the
  * decorative elements hidden from it are never counted.
  *
@@ -180,6 +183,26 @@ async function namProFun ( curPagObj : Page ) : Promise< string[] > {
 		if ( !conNamStr.trim() ) proLisArr.push( `${ conLinStr } has no name` ); // What: Missing Name Check. Why: A control with no name is announced as just its role. How: This records the line when its name is empty.
 
 		else if ( GLY_DEC_REG.test( conNamStr ) ) proLisArr.push( `${ conLinStr } has a decorative glyph in its name` ); // What: Glyph Name Check. Why: A decorative arrow in a name becomes part of the control's announced name. How: This records the line when its name contains one.
+
+
+	}
+
+
+
+	const tabLinArr = await curPagObj.locator( 'a[target="_blank"]' ).all(); // What: Tab Link Array. Why: A link that opens a new tab has to say so in its name. How: This lists every link with a blank target.
+
+
+	for ( const tabLinObj of tabLinArr ) { // What: Tab Link Loop. Why: Each new tab link is judged on its own. How: This reads each shown link's announced name and records one that doesn't mention the new tab.
+
+
+		if ( !await tabLinObj.isVisible() ) continue; // What: Hidden Link Guard. Why: A link out of sight, such as one in the closed phone menu, isn't announced. How: This skips it.
+
+
+
+		const tabSnaStr = ( await tabLinObj.ariaSnapshot() ).split( '\n' )[ 0 ]; // What: Tab Snapshot String. Why: The link's own tree line holds its role and announced name. How: This reads the link's tree and keeps its first line.
+
+
+		if ( tabSnaStr.startsWith( '- link' ) && !TAB_HIN_REG.test( tabSnaStr ) ) proLisArr.push( `${ tabSnaStr } opens a new tab without saying so` ); // What: Tab Hint Check. Why: A screen reader user should know before a new tab opens. How: This records a link whose tree line names it without the note.
 
 
 	}
@@ -633,7 +656,7 @@ for ( const staRecObj of STA_REC_ARR ) { // What: State Test Loop. Why: The name
 
 
 
-for ( const [ staCodNum, rolNamStr, notTexStr, resDesStr, resVerStr ] of [ [ 200, 'status', 'Your message was sent', 'sent', 'is sent' ], [ 500, 'alert', "didn't go through", 'failed', 'fails' ] ] as const ) { // What: Form Result Loop. Why: The thank-you and the error each have their own live region. How: This declares the region and focus tests once per answer, pairing Netlify's status with the region's role, words only that note shows, and two ways of naming the result in the titles. // What: Type Assertion Note. Why: Without it each row widens to a mixed array, so the destructured names lose their literal types. How: as const keeps each row a readonly tuple, so each name is typed by its position.
+for ( const [ staCodNum, rolNamStr, notTexStr, resDesStr, resVerStr ] of [ [ 200, 'status', 'Your message was sent', 'sent', 'is sent' ], [ 500, 'alert', 'didn’t go through', 'failed', 'fails' ] ] as const ) { // What: Form Result Loop. Why: The thank-you and the error each have their own live region. How: This declares the region and focus tests once per answer, pairing Netlify's status with the region's role, words only that note shows, and two ways of naming the result in the titles. // What: Type Assertion Note. Why: Without it each row widens to a mixed array, so the destructured names lose their literal types. How: as const keeps each row a readonly tuple, so each name is typed by its position.
 
 
 	test( `a ${ resDesStr } message fills ${ rolNamStr === 'alert' ? 'an' : 'a' } ${ rolNamStr } region that was in the page, empty, from the start`, async ( { page : curPagObj } ) => { // What: Result Announcement Test. Why: A live region added at the moment it speaks is often missed, so the note's region has to wait in the page, empty, and gain the note once the answer arrives. How: This checks the form holds exactly one such region, empty on load, sends the form, and checks the region then holds the note while the other region stays empty.
@@ -794,7 +817,7 @@ test( 'under reduced motion the error note still leaves when the visitor sends a
 	const aleRegObj = curPagObj.locator( '#contact form [role="alert"]' ); // What: Alert Region Object. Why: The error's coming and going is read from its region. How: This finds the form's alert region.
 
 
-	await expect( aleRegObj ).toContainText( "didn't go through" ); // What: Error Shown Assertion. Why: The exit is checked once the error has arrived. How: This waits for the note.
+	await expect( aleRegObj ).toContainText( 'didn’t go through' ); // What: Error Shown Assertion. Why: The exit is checked once the error has arrived. How: This waits for the note.
 
 	await fakNetFun( curPagObj, 200 ); // What: Netlify OK Fake Call. Why: The retry should go through, which hides the error. How: This adds a route answering with success, which Playwright tries before the earlier one.
 
@@ -822,7 +845,7 @@ test( 'a second failed send is announced again, even while the first error is le
 	const aleRegObj = curPagObj.locator( '#contact form [role="alert"]' ); // What: Alert Region Object. Why: The announcement is read from the region. How: This finds the form's alert region.
 
 
-	await expect( aleRegObj ).toContainText( "didn't go through" ); // What: First Error Assertion. Why: The retry starts once the first error is up. How: This waits for the note.
+	await expect( aleRegObj ).toContainText( 'didn’t go through' ); // What: First Error Assertion. Why: The retry starts once the first error is up. How: This waits for the note.
 
 	await aleRegObj.evaluate( ( aleRegEle ) => { // What: Region Observer Setup. Why: The check has to see whether the retry adds a note, not just whether one is showing. How: This counts every element added to the region from here on, on the window.
 
@@ -841,7 +864,7 @@ test( 'a second failed send is announced again, even while the first error is le
 
 	await expect.poll( () => curPagObj.evaluate( () => ( window as unknown as { aleAddNum : number } ).aleAddNum ) ).toBeGreaterThan( 0 ); // What: Fresh Note Assertion. Why: The second failure has to reach screen readers too. How: This waits until the region has gained an element. // What: Type Assertion Note. Why: The window has no such field in its type. How: The observer set it above.
 
-	await expect( aleRegObj ).toContainText( "didn't go through" ); // What: Second Error Assertion. Why: The fresh note should be the error. How: This checks the region holds it.
+	await expect( aleRegObj ).toContainText( 'didn’t go through' ); // What: Second Error Assertion. Why: The fresh note should be the error. How: This checks the region holds it.
 
 
 } );

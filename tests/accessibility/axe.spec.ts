@@ -84,7 +84,7 @@ const FOR_RES_ARR = [ // What: Form Result Array. Why: The form's thank-you mess
 
 
 	{ codNum : 200, ideStr : 'form-sent',   texStr : 'Your message was sent' }, // What: Sent Result Row. Why: A confirmed send shows the thank-you note above the form. How: This answers with success and waits for its words.
-	{ codNum : 500, ideStr : 'form-failed', texStr : "didn't go through"     }  // What: Failed Result Row. Why: A failed send shows the error note in red on the cream card. How: This answers with a server error and waits for its message.
+	{ codNum : 500, ideStr : 'form-failed', texStr : 'didn’t go through'     }  // What: Failed Result Row. Why: A failed send shows the error note in red on the cream card. How: This answers with a server error and waits for its message.
 
 
 ];

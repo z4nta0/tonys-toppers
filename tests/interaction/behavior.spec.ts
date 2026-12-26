@@ -667,7 +667,7 @@ for ( const [ linLabStr, secIdeStr ] of SEC_LIN_ARR ) { // What: Menu Link Loop.
 for ( const [ cliKinStr, cliOptObj ] of CLI_KIN_ARR ) { // What: Menu New Tab Loop. Why: Each way of asking for a new tab gets its own check. How: This declares one test per row of CLI_KIN_ARR.
 
 
-	for ( const linLabStr of [ 'Products', "Tony's Toppers" ] ) { // What: Menu Link Loop. Why: The menu should close for a section link and for the brand alike. How: This declares one test per link, named by its label.
+	for ( const linLabStr of [ 'Products', 'Tony’s Toppers' ] ) { // What: Menu Link Loop. Why: The menu should close for a section link and for the brand alike. How: This declares one test per link, named by its label.
 
 
 		test( `a ${ cliKinStr } click on the "${ linLabStr }" link opens a new tab and closes the menu`, async ( { page : curPagObj } ) => { // What: Menu New Tab Test. Why: The menu should close once any link is chosen, even one opening in a new tab. How: This opens the menu, clicks the link the loop's way, and checks a new tab opened, the menu closed, and the page clicked from stayed put.

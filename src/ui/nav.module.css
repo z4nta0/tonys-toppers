@@ -765,6 +765,9 @@
 
 }
 
+
+/* #region menFacAnc */
+
 .menFacAnc { /* What: Menu Facebook Anchor. Why: Tony's Facebook page is the second way to reach him, quieter than the call button. How: This sets it in semibold navy with an underline held a little below the text, easing its color, press dim, and focus ring. */
 
 
@@ -802,6 +805,22 @@
 
 
 }
+
+.visHidSpa { /* What: Visually Hidden Span. Why: The Facebook link's new tab note is for screen reader users only. How: This shrinks the span to a clipped single pixel, out of view but still read aloud. */
+
+
+	clip-path   : inset( 50% );
+	height      : 1px;
+	overflow    : hidden;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+/* #endregion menFacAnc */
+
 
 .menHomPar { /* What: Menu Home Paragraph. Why: The menu closes on where Tony makes his pieces, quietly. How: This sets the town small, spaced, and uppercase in the secondary ink. */
 

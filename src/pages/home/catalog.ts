@@ -3,7 +3,8 @@
 
 // #region Imports
 
-import { PHO_SIZ_OBJ } from './photo-sizes.ts'; // What: Photo Size Object. Why: Every card's img carries its photo's intrinsic size. How: Each record looks its photo's width and height up by file name.
+import { PHO_SIZ_OBJ } from './photo-sizes.ts';   // What: Photo Size Object. Why: Every card's img carries its photo's intrinsic size. How: Each record looks its photo's width and height up by file name.
+import { phoSetFun   } from './photo-sources.ts'; // What: Photo Set Function. Why: The browser chooses between a photo's copies by width. How: setUrlFun calls this with the three copies' addresses.
 
 // #endregion Imports
 
@@ -15,12 +16,13 @@ import { PHO_SIZ_OBJ } from './photo-sizes.ts'; // What: Photo Size Object. Why:
  * @summary
  * The product photos the home page shows, and the categories they belong to.
  * Every photo lives in src/assets/products, is imported at build time, and
- * carries its size from photo-sizes.ts. A single piece's photo is named after
- * its category and its number (pen-topper-3.webp), so each category's photos
- * are read straight from the folder in number order, and adding one only means
- * adding its file and its description in PHO_ALT_OBJ, then running npm run
- * photos. The sets and booth shots are named by hand, so a misspelled or
- * missing one would stop the page from loading, and a new one's name has to
+ * carries its size from photo-sizes.ts, with a small and a medium copy beside
+ * it for the screens that need fewer pixels. A single piece's photo is named
+ * after its category and its number (pen-topper-3.webp), so each category's
+ * photos are read straight from the folder in number order, and adding one
+ * only means adding its file and its description in PHO_ALT_OBJ, then running
+ * npm run photos. The sets and booth shots are named by hand, so a misspelled
+ * or missing one would stop the page from loading, and a new one's name has to
  * match its file exactly. Two kinds of photo show more than one category at
  * once, and list theirs by hand: the pen and wine stopper sets, one card each
  * under both filters, and the craft fair booth shots, which the gallery shows
@@ -107,7 +109,7 @@ const FAI_REC_ARR : FaiRecTyp[] = [ // What: Fair Record Array. Why: The craft f
 
 
 	{ altStr : 'Pen toppers in clear stands on a shelf, with wine stoppers, keychains, and a card about Tony',   catArr : [ 'pen-topper', 'wine-stopper', 'keychain' ],                 filStr : 'booth-1' }, // What: First Booth Row. Why: This photo shows a shop window display of pens and stoppers with keychains below. How: This tags it under "Pen Toppers", "Wine Stoppers", and "Keychains".
-	{ altStr : "A craft fair table of pen toppers, wine stoppers, dog necklaces, keychains, and Tony's cartoon", catArr : [ 'pen-topper', 'wine-stopper', 'keychain', 'dog-necklace' ], filStr : 'booth-2' }, // What: Second Booth Row. Why: This photo shows a full craft fair table. How: This tags it under "Pen Toppers", "Wine Stoppers", "Keychains", and "Dog Necklaces".
+	{ altStr : 'A craft fair table of pen toppers, wine stoppers, dog necklaces, keychains, and Tony’s cartoon', catArr : [ 'pen-topper', 'wine-stopper', 'keychain', 'dog-necklace' ], filStr : 'booth-2' }, // What: Second Booth Row. Why: This photo shows a full craft fair table. How: This tags it under "Pen Toppers", "Wine Stoppers", "Keychains", and "Dog Necklaces".
 	{ altStr : 'Beaded keychains and straw charms beside bagged pens and a framed cartoon of Tony',              catArr : [ 'pen-topper', 'keychain', 'straw-charm' ],                  filStr : 'booth-3' }, // What: Third Booth Row. Why: This photo is a close view of keychains, charms, and pens beside his cartoon. How: This tags it under "Pen Toppers", "Keychains", and "Straw Charms".
 	{ altStr : 'Tony behind his outdoor craft fair table of pen toppers, wine stoppers, and badge reels',        catArr : [ 'pen-topper', 'wine-stopper', 'name-badge-reel' ],          filStr : 'booth-4' }  // What: Fourth Booth Row. Why: This photo shows Tony at his own table outdoors. How: This tags it under "Pen Toppers", "Wine Stoppers", and "Name Badge Reels".
 
@@ -145,7 +147,7 @@ const PHO_ALT_OBJ : Record< string, string > = { // What: Photo Alternative Obje
 	'dog-necklace-10'   : 'A lavender, white, and purple striped beaded dog necklace with a gold ring and a tag',
 	'dog-necklace-11'   : 'Bright beaded dog necklaces with pumpkins, polka dots, and spiderwebs on a black floral cloth',
 	'dog-necklace-12'   : 'A dog necklace of dark beads with a rainbow sheen on a black tablecloth',
-	'dog-necklace-13'   : "Beaded dog necklaces on Tony's outdoor craft fair table, with Tony seated behind it",
+	'dog-necklace-13'   : 'Beaded dog necklaces on Tony’s outdoor craft fair table, with Tony seated behind it',
 	'dog-necklace-14'   : 'A red, green, and clear beaded dog necklace with polka dot beads and the name Luna',
 	'dog-necklace-15'   : 'A lavender, red, and green beaded dog necklace with a silver ring and a stamped tag',
 	'dog-necklace-16'   : 'A pink and purple striped beaded dog necklace with the name Luna',
@@ -161,7 +163,7 @@ const PHO_ALT_OBJ : Record< string, string > = { // What: Photo Alternative Obje
 	'dog-necklace-8'    : 'A dog necklace of blue and rainbow disco beads with a black heart clasp and a tag',
 	'dog-necklace-9'    : 'A dog necklace of large white and opal pearl beads',
 	'keychain-1'        : 'Beaded keychains hanging from a metal stand on a blue craft fair table',
-	'name-badge-reel-1' : "Bagged name badge reels with colorful beads and saying charms, each with a Tony's Toppers card",
+	'name-badge-reel-1' : 'Bagged name badge reels with colorful beads and saying charms, each with a Tony’s Toppers card',
 	'pen-topper-1'      : 'Four bagged beaded pens topped with a skull, a pink bunny, and two saying charms',
 	'pen-topper-10'     : 'Bagged and loose beaded pens in a clear tray and a mug on a blue craft fair table',
 	'pen-topper-11'     : 'Three bagged beaded pens topped with a white bear, a bulldog, and a Faith Over Fear charm',
@@ -177,7 +179,7 @@ const PHO_ALT_OBJ : Record< string, string > = { // What: Photo Alternative Obje
 	'pen-wine-set-2'    : 'Beaded wine stoppers and pens with flowers, hearts, and characters on clear stands',
 	'pen-wine-set-3'    : 'Beaded wine stoppers and pens on a clear stand on a gray grid mat',
 	'phone-grip-1'      : 'A beaded phone grip strap with a black and white bulldog charm and a pink heart bead',
-	'phone-grip-2'      : "Five bagged pastel beaded phone grips, each with a flower bead and a Tony's Toppers card",
+	'phone-grip-2'      : 'Five bagged pastel beaded phone grips, each with a flower bead and a Tony’s Toppers card',
 	'phone-grip-3'      : 'Four bagged beaded phone grips with red, blue, orange, and pink flower beads',
 	'phone-grip-4'      : 'Beaded phone grips with puppy, football, and saying charms laid out on a teal tray',
 	'phone-grip-5'      : 'A lavender beaded phone grip with a flower bead and faceted beads, clipped to a white phone case',
@@ -260,7 +262,8 @@ function phoNamFun ( catSluStr : CatSluTyp ) : string[] {
 
 
 
-const phoUrlFun = ( filNamStr : string ) => PRO_URL_OBJ[ `../../assets/products/${ filNamStr }.webp` ]; // What: Photo URL Function. Why: Every card looks its photo up the same way. How: This returns the photo's built URL by its file name.
+const phoUrlFun = ( filNamStr : string ) => PRO_URL_OBJ[ `../../assets/products/${ filNamStr }.webp` ];                                                                 // What: Photo URL Function. Why: Every card looks its photo up the same way. How: This returns the photo's built URL by its file name.
+const setUrlFun = ( filNamStr : string ) => phoSetFun( filNamStr, phoUrlFun( `${ filNamStr }-small` ), phoUrlFun( `${ filNamStr }-medium` ), phoUrlFun( filNamStr ) ); // What: Set URL Function. Why: Every photo offers its copies the same way. How: This looks up the three copies' built URLs and lists them by width.
 
 
 
@@ -275,6 +278,7 @@ type ProRecTyp = { // What: Product Record Type. Why: The Products grid and the 
 	imaStr : string,      // What: Image String. Why: The card shows its photo. How: This is the photo's built URL.
 	labStr : string,      // What: Label String. Why: The card's tag and subtitle name what kind of piece it shows. How: This is the category's singular label, both labels for a set, or "Craft Fair Table" for a booth shot.
 	namStr : string,      // What: Name String. Why: The card has a title. How: This is the label and the photo's number within its kind, with "Set" before the number for a set.
+	setStr : string,      // What: Set String. Why: A phone needs far fewer pixels than a dense wide screen. How: This lists the photo's copies by width, for its img's srcSet.
 	widNum : number       // What: Width Number. Why: The photo's img carries its intrinsic size, so the page doesn't shift while it loads. How: This is the photo's width in pixels, from photo-sizes.ts.
 
 
@@ -297,6 +301,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Product Record Array. Why: The Prod
 			imaStr : phoUrlFun( filNamStr ),                                    // What: Image String. Why: The card shows its photo. How: This looks up the built URL.
 			labStr : CAT_LAB_OBJ[ catRecObj.sluStr ],                           // What: Label String. Why: The card names its kind. How: This is the category's singular label.
 			namStr : `${ CAT_LAB_OBJ[ catRecObj.sluStr ] } ${ filIndNum + 1 }`, // What: Name String. Why: The card has a title. How: This joins the label and the photo's number.
+			setStr : setUrlFun( filNamStr ),                                    // What: Set String. Why: The browser chooses between the photo's copies by width. How: This lists all three.
 			widNum : PHO_SIZ_OBJ[ filNamStr ].widNum                            // What: Width Number. Why: The img carries its photo's size. How: This looks up the photo's width by its file name.
 
 
@@ -313,6 +318,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Product Record Array. Why: The Prod
 			imaStr : phoUrlFun( setRecObj.filStr ),                      // What: Image String. Why: The card shows its photo. How: This looks up the built URL.
 			labStr : 'Pen Topper & Wine Stopper',                        // What: Label String. Why: The card names both kinds it shows. How: This joins the two labels.
 			namStr : `Pen Topper & Wine Stopper Set ${ setIndNum + 1 }`, // What: Name String. Why: The card has a title. How: This names the set and its number.
+			setStr : setUrlFun( setRecObj.filStr ),                      // What: Set String. Why: The browser chooses between the photo's copies by width. How: This lists all three.
 			widNum : PHO_SIZ_OBJ[ setRecObj.filStr ].widNum              // What: Width Number. Why: The img carries its photo's size. How: This looks up the photo's width by its file name.
 
 
@@ -332,6 +338,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Product Record Array. Why: The Prod
 		imaStr : phoUrlFun( faiRecObj.filStr ),          // What: Image String. Why: The card shows its photo. How: This looks up the built URL.
 		labStr : 'Craft Fair Table',                     // What: Label String. Why: The card names what it shows. How: This calls it "Craft Fair Table".
 		namStr : `Craft Fair Table ${ faiIndNum + 1 }`,  // What: Name String. Why: The card has a title. How: This names the table and its number.
+		setStr : setUrlFun( faiRecObj.filStr ),          // What: Set String. Why: The browser chooses between the photo's copies by width. How: This lists all three.
 		widNum : PHO_SIZ_OBJ[ faiRecObj.filStr ].widNum  // What: Width Number. Why: The img carries its photo's size. How: This looks up the photo's width by its file name.
 
 

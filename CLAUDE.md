@@ -31,12 +31,19 @@ form a shop could build on.
 - **Canonical**: the site counts as one indexed page, since its only other
   route is the `noindex` 404 page (decided 2026-10-23, under the SEO rule), so
   the canonical stays in `index.html`, where crawlers that never run scripts
-  can read it. The 404 page carries the home page's canonical beside its
-  `noindex`, which is accepted, since the `noindex` keeps it out of search.
+  can read it. The 404 page carries none (since 2026-12-26), since the build
+  gives it a raw page of its own (see "## Page speed").
 
 ## Content
 Decided 2026-10-10. Claude drafts the product photos' alt text and an About
 paragraph covering all 8 categories, and the user confirms them for accuracy.
+- **Curly quotes and apostrophes** (done 2026-12-26, under the user-level Copy
+  rules): everything a visitor reads or hears uses ’ “ ” and …, the title,
+  tags, structured data, alt text, `llms.txt`, and preview card included. Both
+  fonts have all of them. Comments, docs, and test titles stay straight.
+- **The license** (since 2026-12-26) is the user-level client one, in
+  `LICENSE.md`: the code is Gary S. Walton's, Tony may use it freely for his
+  site, and his name, photos, and words are his. It replaced an MIT license.
 - **Bolivar is Tony's hometown** (confirmed by the user 2026-10-30), so
   comments may call it that, though the About story only says he lives there
   and moved to Grandview after high school.
@@ -75,15 +82,28 @@ writes resized WebP copies into `src/`, at quality 0.85, plus
 Each is about three times its display size on a 1,920px screen, never more
 than three times the largest size it's shown at (decided 2026-10-29, up from
 twice, for the densest phone screens, taking the photos from 2,698 KB to 4,892
-KB): a product photo fits within 843 by 1,125px, a booth shot within 1,044px
-wide, and the cartoon within 1,065px, never enlarged past its original, while
+KB): a product photo is 843px square at most, a booth shot within 1,044px
+wide, and the cartoon within 896px, never enlarged past its original, while
 the portrait keeps its 756px. Adding or replacing a photo means dropping the
-original in and rerunning the script. Tony's cartoon stays lossy like the
+original in and rerunning the script. Since 2026-12-26 each photo also has a
+small copy (328px wide at most, quality 0.7) and a medium one (560px,
+quality 0.75), which phones and most laptops load instead of the full copy
+(see "## Page speed"), and the cartoon is cropped to the 896px square its
+round frame shows. The three copies of every photo come to 6,926 KB in the
+repo, of which a visitor loads one copy each. Tony's cartoon stays lossy like the
 photos (decided 2026-10-29): its original is a JPEG with halftone texture
 rather than flat artwork, and lossless came to 751 KB against 69 KB with no
 difference visible at 3x zoom. The logo and favicon come from the existing
 SVGs (`logo.svg`, `logo-no-text.svg`), and `npm run icons` renders the raster
 icons from `public/favicon.svg`.
+
+**Every product card shows its photo the same way** (decided 2026-12-26 by the
+user): a square, as wide as the card, with the frame's cream showing as an equal
+band above and below it, whatever shape the photo was taken in. The script does
+the cropping, keeping a photo's middle square unless `CRO_BOX_OBJ` names a
+better one (such as a paw print the middle would cut), and the
+stylesheet crops the booth shots, whose files keep their own shape for the
+gallery.
 
 ## Horizontal layout
 Decided 2026-10-10 by the user after comparing the current numbers with the
@@ -142,11 +162,12 @@ src/
   main.tsx               entry point
   app.tsx                React Router setup, the bar, and the footer
   assets/                fonts/ (the self-hosted fonts) and products/ (the
-                         54 resized product and booth photos)
+                         54 product and booth photos, three sizes each)
   pages/
     home/                the home page, its five sections, catalog.ts,
-                         photo-sizes.ts, and the images only it shows
-                         (Tony's photos, the logo)
+                         photo-sizes.ts, photo-sources.ts, and the images
+                         only it shows (Tony's photos, the logo, the form's
+                         select arrow)
     not-found/           the 404 page
   ui/                    components used by 2 or more pages (nav, footer),
                          section-link.ts, scroll-top.ts, and the bar's logo
@@ -393,7 +414,8 @@ passes on `close-out`.
     - **Social previews and favicon set**: done 2026-10-10. `npm run og-image`
       captures `design/og-image/card.html` (Tony's cartoon, the name in the
       heavy serif, and "Handmade in Bolivar, MO" on the hero's highlight bar,
-      over the hero's cream wash and glows) as `public/og-image.jpg`. Tony's
+      over the hero's cream wash and glows) as `public/og-image-2.jpg`
+      (renamed 2026-12-26, when its apostrophe turned curly). Tony's
       cartoon stands in for the logo the Social Previews rule asks the card to
       be built from (decided 2026-10-30 by the user), since he is the brand.
       It's a JPEG at quality 90 (about 63 KB), since as a PNG the washes and
@@ -452,8 +474,9 @@ passes on `close-out`.
 Added 2026-10-10, adapted from seal-and-shield's. Playwright suites live in
 `tests/`, one project per suite and engine in `tests/playwright.config.ts`,
 which starts its own dev server on port 5192 (never the usual 5173, nor a
-sibling project's port), plus a production preview on 5199 for the security
-suite and the SEO suite's built page check, and stops both afterwards. Every
+sibling project's port), plus a production preview on 5199 for the production
+and security suites and the SEO suite's built page check, and stops both
+afterwards. Every
 suite runs in Chromium, Firefox, and WebKit. Results, screenshots, and traces go to
 `tests/output/` (git-ignored); `npx playwright show-report
 tests/output/report` opens the HTML report. The states the suites visit (the
@@ -465,7 +488,8 @@ portrait ring, and wobbling sticker) when waiting for the page to settle.
 - `npm run test:accessibility`: the pre-commit accessibility scan. axe-core
   checks each state against WCAG 2.2 A and AA plus best practices
   (`axe.spec.ts`), and scripted checks (`scripted.spec.ts`) cover link and
-  button names (a decorative arrow or emoji in a name fails), a Tab walk
+  button names (a decorative arrow or emoji in a name fails, and so does a new
+  tab link that doesn't say so, added 2026-12-26), a Tab walk
   (order, traps, focus on screen, uncovered, and visible), reflow at 320px,
   and motion under reduced motion, both what's playing and every element's and
   layer's computed transitions and animations, so a reduced-motion variant
@@ -502,6 +526,14 @@ portrait ring, and wobbling sticker) when waiting for the page to settle.
   address lands on its section, malformed saved positions raise no error
   (added 2026-10-29, with `ui/scroll-top.ts` recording and restoring positions
   itself), and the first Tab on each page reaches the skip link.
+- `npm run test:production`: added 2026-12-26, from seal-and-shield's. It opens
+  the build on a mid-range phone, a dense phone, and a dense desktop and checks
+  the hero shows the copy of the cartoon that screen needs, preloaded and
+  fetched once, with no fade in its entrance; that the raw page's preload
+  offers what the hero does; that `404.html` carries neither the canonical nor
+  the preload; that every photo's `sizes` is within 4px or 3% of the width
+  it's drawn at, at 14 widths from 320 to 3,440px, and each copy is as wide as
+  listed; and, in Chromium only, that `_headers` caches the assets for a year.
 - `npm run test:rendering`: compares a full-page screenshot of every state with
   its baseline in `tests/rendering/baselines/`, with zero tolerance and a
   per-pixel color threshold of 0. The page's clock is fixed to one date rather
@@ -544,10 +576,12 @@ portrait ring, and wobbling sticker) when waiting for the page to settle.
   the preview image, and structured data that parses (added 2026-10-30); that
   the structured data's name, phone, town, Facebook page, and node links match
   what the page shows, with no street address or birth date; the 404 page's
-  `noindex`, title, and canonical; one h1 per page; every Open Graph and
+  `noindex`, title, and lack of a canonical; one h1 per page; every Open Graph and
   Twitter tag and the theme color, with absolute addresses and copy matching
-  the page; the card's type, size, and bytes; every icon link; and
-  `robots.txt` and the sitemap.
+  the page; the card's type, size, and bytes; every icon link;
+  `robots.txt` and the sitemap; that `llms.txt` matches the page's phone and
+  kinds of piece; and `_redirects`' two rules, in order (the last two added
+  2026-12-26).
 - `npm run test:security`: added 2026-10-23, from seal-and-shield's. It
   checks `public/_headers` against the security baseline (a strict
   Content-Security-Policy, HSTS for at least a year, nosniff, DENY framing,
@@ -561,3 +595,46 @@ portrait ring, and wobbling sticker) when waiting for the page to settle.
   violation for every `select` element, even one built with no style of its
   own, so that one WebKit report is set aside.
 - `npm test` runs every suite.
+
+## Dropdown arrow
+Done 2026-12-26, under the user-level "## Dropdown Arrows: An SVG File" rule,
+copied from TechGeek.support. The contact form's interest select
+(`.forFieSel`) draws `pages/home/select-arrow.svg`, a chevron in `#4a4a5e`,
+the secondary text color, since this site has no muted one. The select also
+sets its own line height: Chromium kept the height it gave the select before
+the web font arrived, 2px off from one load to the next. The security suite's
+headers check fails a `data:` source in the policy.
+
+## Page speed
+Done 2026-12-26, under the user-level "## Page Speed" rule, from PageSpeed's
+mobile report on the home page (98, 100, 100, 100, with 2 of its 4 agent
+checks), following seal-and-shield and reese-roofing.
+- **Photos by width**: phones were sent the 3x copies, 1,421 KB more than
+  they needed. Each photo now offers three copies through `srcSet`, and
+  `pages/home/photo-sources.ts` says how wide each place draws it. Those
+  widths are the stylesheets' own arithmetic, so a change to the Products
+  grid, the gallery, the portrait, or the hero's ring has to change them too,
+  which the production suite checks.
+- **The hero's cartoon**, the largest first paint, asks for high priority, is
+  preloaded from the built page by `vite.config.ts`'s `carPreFun`, and slides
+  up without fading, since a transparent image isn't counted as painted.
+- **The Products grid** measured its columns while React was still setting the
+  page up, which made the browser lay it out twice. It now waits for its
+  observer's first report, so the leftover cards center a frame later, well
+  below the first screen.
+- **The 404 page** has a raw page of its own, `404.html`, written by
+  `notPagFun` without the home page's canonical or preload and served by
+  `_redirects`. It preloads no fonts, unlike seal-and-shield's, since its
+  layout shift is only about 0.006.
+- **For tools**: `public/llms.txt` sums up the site, `/.well-known/` answers
+  404, the assets are cached for a year, and source maps ship, since the
+  repository is public.
+- **Kept as they are**: the stylesheet blocks the first paint, since inlining
+  it needs a looser security policy. About 40 KB of the script goes unused on
+  load, nearly all of it React and the router. The 404 page's SEO score stays
+  low because it's `noindex` on purpose.
+- **Measured** with Lighthouse on the build, before and after: with a slow
+  phone's network and processor really applied, the home page's largest paint
+  went from about 4.7s to 2.1s and its score from 81 to about 96, and its
+  photo waste from 1,421 KB to 5 KB. All four categories score 100 in the
+  simulated run, the kind PageSpeed reports.

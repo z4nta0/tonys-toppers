@@ -361,7 +361,7 @@
 
 /* #region proFraDiv */
 
-.proFraDiv { /* What: Product Frame Div. Why: Every photo sits in the same portrait frame. How: This frames the photo at a 3:4 shape on a soft cream gradient, centering it and clipping its zoom. */
+.proFraDiv { /* What: Product Frame Div. Why: Every photo sits in the same portrait frame. How: This sets a 3:4 frame on a soft cream gradient, which shows as a matching band above and below the square photo it centers, and clips the photo's zoom. */
 
 
 	aspect-ratio : 3 / 4;
@@ -373,13 +373,14 @@
 
 }
 
-.proPhoIma { /* What: Product Photo Image. Why: The whole piece should show, uncropped, in its frame. How: This fills the frame, fits the photo inside it, and eases its zoom. */
+.proPhoIma { /* What: Product Photo Image. Why: Every card should show its photo the same way, whatever shape it was taken in. How: This draws a square as wide as the frame, cropping the booth shots, whose files aren't square, to their middle, and eases its zoom. */
 
 
-	height     : 100%;
-	object-fit : contain;
-	transition : transform var( --dur-tra-p02 ) var( --mot-dec-eas ); /* Duration Transition Base Plus 2 ~= 277.0ms, Motion Decelerate Easing = cubic-bezier( .2, .7, .3, 1 ) */
-	width      : 100%;
+	aspect-ratio : 1;
+	height       : auto;
+	object-fit   : cover;
+	transition   : transform var( --dur-tra-p02 ) var( --mot-dec-eas ); /* Duration Transition Base Plus 2 ~= 277.0ms, Motion Decelerate Easing = cubic-bezier( .2, .7, .3, 1 ) */
+	width        : 100%;
 
 
 }

@@ -9,7 +9,7 @@ import lntSvgUrl from './logo-no-text.svg'; // What: Logo-No-Text SVG URL. Why: 
 
 import { Link         } from 'react-router';       // What: Link. Why: The brand returns to the home page without a full page load. How: This renders the brand as a router link to the root.
 import { modCliFun    } from './section-link.ts';  // What: Modified Click Function. Why: A Ctrl, Cmd, Shift, or Alt click on the skip link should open it the browser's own way. How: The skip link's click handler asks it before cancelling the default.
-import { tokPxlFun    } from '../utils/rhythm.ts'; // What: Token Pixel Function. Why: The active section's band has to start below the bar, which the stylesheet sizes. How: This reads the bar's height and a spacing step from their tokens in pixels.
+import { tokPixFun    } from '../utils/rhythm.ts'; // What: Token Pixel Function. Why: The active section's band has to start below the bar, which the stylesheet sizes. How: This reads the bar's height and a spacing step from their tokens in pixels.
 import { useEffect    } from 'react';              // What: Use Effect. Why: The bar reacts to the page around it, such as its scroll position. How: This sets up the bar's listeners and watchers, and undoes them again.
 import { useLocation  } from 'react-router';       // What: Use Location. Why: Only the home page has sections to track and mark active. How: This reads the current path.
 import { useRef       } from 'react';              // What: Use Ref. Why: The open menu works on elements this component renders, such as the toggle. How: This creates the refs those elements attach.
@@ -150,7 +150,7 @@ function NavBarCom () : React.JSX.Element {
 
 
 
-		const actOffNum = tokPxlFun( '--nav-bar-hei' ) + tokPxlFun( '--spa-ver-p03' ); // What: Active Offset Number. Why: A section counts as being read once its top has passed a line just below the bar. How: This adds a spacing step to the bar's height at its tallest, both read from their tokens, so the line follows the layout. // Navigation Bar Height ~= 83.483px, Spacing Vertical Base Plus 3 ~= 33.876px
+		const actOffNum = tokPixFun( '--nav-bar-hei' ) + tokPixFun( '--spa-ver-p03' ); // What: Active Offset Number. Why: A section counts as being read once its top has passed a line just below the bar. How: This adds a spacing step to the bar's height at its tallest, both read from their tokens, so the line follows the layout. // Navigation Bar Height ~= 83.483px, Spacing Vertical Base Plus 3 ~= 33.876px
 
 
 		const intObsObj = new IntersectionObserver( ( entObjArr ) => { // What: Intersection Observer Object. Why: A section's top crossing the band below the bar marks it as the one being read. How: This reports sections entering or leaving the band and marks the highest of the reported sections inside it.
@@ -326,7 +326,7 @@ function NavBarCom () : React.JSX.Element {
 						alt=''
 					/>{ /* What: Navigation Logo Image Element. Why: The bar opens with the Tony's Toppers mark. How: This shows the mark without its wordmark, since the name sits right beside it, and its empty alt leaves the link announced by that name alone. */ }
 
-					<span>Tony's Toppers</span>{ /* What: Brand Name Span Element. Why: The bar names the business. How: This shows the name beside the mark. */ }
+					<span>Tony’s Toppers</span>{ /* What: Brand Name Span Element. Why: The bar names the business. How: This shows the name beside the mark. */ }
 
 
 				</Link>
@@ -439,7 +439,7 @@ function NavBarCom () : React.JSX.Element {
 							onAuxClick={ auxCloFun }
 							onClick={ cloMenFun }
 						>{ /* What: Menu Facebook Anchor Element. Why: Tony's Facebook page is another way to follow his work. How: This opens the page in a new tab, without giving it access to this one, and closes the menu. */ }
-							Find Tony on Facebook
+							Find Tony on Facebook<span className={ cssModObj.visHidSpa }> (opens in a new tab)</span>{ /* What: Visually Hidden Span Element. Why: A screen reader user should know the link leaves this tab before following it. How: This adds the note to the link's announced name without showing it. */ }
 						</a>
 
 						<p className={ cssModObj.menHomPar }>Handcrafted in Bolivar, Missouri</p>{ /* What: Menu Home Paragraph Element. Why: The menu closes on where Tony makes his pieces. How: This shows his hometown. */ }

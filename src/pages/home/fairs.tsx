@@ -6,7 +6,8 @@
 import cssModObj from './fairs.module.css'; // What: CSS Module Object. Why: The section is styled in its own module, whose class names Vite hashes. How: Each element with a class reads it from this object.
 
 
-import { PRO_REC_ARR } from './catalog.ts'; // What: Product Record Array. Why: The booth shots live in the catalog beside the pieces they show. How: The gallery keeps only the records marked as booth shots.
+import { FAI_SIZ_STR } from './photo-sources.ts'; // What: Fair Sizes String. Why: The browser needs a booth shot's drawn width to choose a copy. How: Each photo's sizes attribute reads this.
+import { PRO_REC_ARR } from './catalog.ts';       // What: Product Record Array. Why: The booth shots live in the catalog beside the pieces they show. How: The gallery keeps only the records marked as booth shots.
 
 // #endregion Imports
 
@@ -96,7 +97,7 @@ function FaiSecCom () : React.JSX.Element {
 
 
 					<p className={ cssModObj.secSubPar }>{ /* What: Section Subtitle Paragraph Element. Why: Visitors should know where Tony sells his pieces. How: This shows two sentences beside the heading, or below it at about 1,027px wide and below. */ }
-						Tony sets up at craft fairs and events around Bolivar, Missouri. Here's what you'll
+						Tony sets up at craft fairs and events around Bolivar, Missouri. Here’s what you’ll
 						find when you stop by.
 					</p>
 
@@ -123,11 +124,13 @@ function FaiSecCom () : React.JSX.Element {
 
 								height={ faiRecObj.heiNum } // What: Intrinsic Image Size. Why: The browser should hold the image's space before it loads, so nothing below it shifts. How: The width and height give its aspect ratio, while the CSS still sets its displayed size.
 								loading='lazy'
+								sizes={ FAI_SIZ_STR }
 								src={ faiRecObj.imaStr }
+								srcSet={ faiRecObj.setStr }
 								width={ faiRecObj.widNum } // What: Intrinsic Image Size. Why: The browser should hold the image's space before it loads, so nothing below it shifts. How: The width and height give its aspect ratio, while the CSS still sets its displayed size.
 
 								alt={ faiRecObj.altStr }
-							/>{ /* What: Fair Photo Image Element. Why: The gallery shows Tony's table. How: This loads the photo only as it nears the screen, described by its alt text, at its own width and height so the frame doesn't shift when it arrives. */ }
+							/>{ /* What: Fair Photo Image Element. Why: The gallery shows Tony's table. How: This loads the copy that suits the screen only as it nears view, described by its alt text, at its own width and height so the frame doesn't shift when it arrives. */ }
 
 
 						</figure>

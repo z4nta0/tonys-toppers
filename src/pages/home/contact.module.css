@@ -258,6 +258,9 @@
 
 }
 
+
+/* #region infValDiv */
+
 .infValDiv { /* What: Info Value Div. Why: The number, page name, or town is the row's main line. How: This sets it large in the semibold cream serif, easing its hover color. */
 
 
@@ -289,6 +292,21 @@
 
 
 }
+
+.visHidSpa { /* What: Visually Hidden Span. Why: The Facebook row's new tab note is for screen reader users only. How: This shrinks the span to a clipped single pixel, out of view but still read aloud. */
+
+
+	clip-path   : inset( 50% );
+	height      : 1px;
+	overflow    : hidden;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+/* #endregion infValDiv */
 
 /* #endregion infRowAnc */
 
@@ -608,7 +626,20 @@
 
 /* What: Form Field Label Pointer. Why: The interest and message labels match the others. How: Its rule sits in the forRowDiv region, where the class first appears. */
 
-/* What: Form Field Select Pointer. Why: The interest dropdown shares the inputs' look, hover, and focus ring. How: Its rules, shared with the inputs and the message box, sit in the forRowDiv region, where the inputs first appear. */
+/* What: Form Field Select Pointer. Why: The interest dropdown shares the inputs' look, hover, and focus ring. How: Its shared rules sit in the forRowDiv region, where the inputs first appear, while its own arrow follows. */
+.forFieSel { /* What: Form Field Select. Why: Each engine draws its own arrow on a dropdown, and the site's should look the same in all of them. How: This removes the native arrow and draws a chevron at the right, making room for it. */
+
+
+	appearance          : none;
+	background-image    : url( './select-arrow.svg' );         /* What: Chevron Image. Why: The dropdown needs an arrow that matches the site. How: This reads select-arrow.svg beside this module, a chevron drawn in #4a4a5e, the Text Secondary Color role's value, written out since an SVG file can't read a custom property. */
+	background-position : right var( --spa-hor-bas ) center;   /* Spacing Horizontal Base ~= 14.572px */
+	background-repeat   : no-repeat;
+	background-size     : calc( var( --ver-rhy-bas ) * 1rem ); /* Vertical Rhythm Base ~= 14.572px */ /* What: Chevron Size. Why: The arrow should follow the visitor's text size like every other length. How: This draws it at the base rhythm step, the nearest to its 14px drawing. */
+	line-height         : var( --ver-rhy-bas );                /* Vertical Rhythm Base ~= 1.325 */ /* What: Select Line Height. Why: Chromium keeps the height it gave the dropdown before the web font arrived, so the form's height varied by 2px from one load to the next. How: This sets the line's height from the text size alone, close to the inputs' own. */
+	padding-right       : var( --spa-hor-p04 );                /* Spacing Horizontal Base Plus 4 ~= 44.876px */
+
+
+}
 
 /* What: Form Field Textarea Pointer. Why: The message box shares the inputs' look, placeholder, hover, and focus ring. How: Its shared rules sit in the forRowDiv region, where the inputs first appear, while its own room to grow follows. */
 .forFieTex { /* What: Form Field Textarea. Why: A message needs more room than one line, and the visitor may want more still. How: This sets a minimum height of about 104px and lets the visitor resize it vertically. */
