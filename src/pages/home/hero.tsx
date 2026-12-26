@@ -3,11 +3,15 @@
 
 // #region Imports
 
-import carWebUrl from './tony-cartoon.webp'; // What: Cartoon WebP URL. Why: The hero shows Tony's cartoon portrait, and Vite fingerprints and checks an imported image. How: This imports the image's built URL for the hero's img.
-import cssModObj from './hero.module.css';   // What: CSS Module Object. Why: The hero is styled in its own module, whose class names Vite hashes. How: Each element with a class reads it from this object.
+import carMedUrl from './tony-cartoon-medium.webp'; // What: Cartoon Medium URL. Why: The densest phone screens need the cartoon's medium copy. How: Vite resolves this to the image's built URL, which the cartoon's srcSet offers.
+import carSmaUrl from './tony-cartoon-small.webp';  // What: Cartoon Small URL. Why: Most phones need only the cartoon's small copy. How: Vite resolves this to the image's built URL, which the cartoon's srcSet offers.
+import carWebUrl from './tony-cartoon.webp';        // What: Cartoon WebP URL. Why: The hero shows Tony's cartoon portrait, and Vite fingerprints and checks an imported image. How: This imports the image's built URL for the hero's img.
+import cssModObj from './hero.module.css';          // What: CSS Module Object. Why: The hero is styled in its own module, whose class names Vite hashes. How: Each element with a class reads it from this object.
 
 
+import { CAR_SIZ_STR  } from './photo-sources.ts';       // What: Cartoon Sizes String. Why: The browser needs the cartoon's drawn width to choose a copy. How: The cartoon's sizes attribute reads this.
 import { PHO_SIZ_OBJ  } from './photo-sizes.ts';         // What: Photo Size Object. Why: The cartoon's img carries its intrinsic size, so the page doesn't shift while it loads. How: This looks up the cartoon's width and height.
+import { phoSetFun    } from './photo-sources.ts';       // What: Photo Set Function. Why: The browser chooses between the cartoon's copies by width. How: The cartoon's srcSet attribute calls this with the three addresses.
 import { useSecCliFun } from '../../ui/section-link.ts'; // What: Use Section Click Function. Why: Both hero buttons reach a section the same way the bar does. How: This returns secCliFun, the shared section link click handler.
 
 // #endregion Imports
@@ -140,12 +144,15 @@ function HerSecCom () : React.JSX.Element {
 						<img
 							className={ cssModObj.porCarIma }
 
+							fetchPriority='high' // What: Fetch Priority Note. Why: The cartoon is the page's largest first paint. How: This asks for it ahead of the other images, at the same priority as the preload vite.config.ts adds to the built page.
 							height={ PHO_SIZ_OBJ[ 'tony-cartoon' ].heiNum } // What: Intrinsic Image Size. Why: The browser should hold the image's space before it loads, so nothing below it shifts. How: The width and height give its aspect ratio, while the CSS still sets its displayed size.
+							sizes={ CAR_SIZ_STR }
 							src={ carWebUrl }
+							srcSet={ phoSetFun( 'tony-cartoon', carSmaUrl, carMedUrl, carWebUrl ) }
 							width={ PHO_SIZ_OBJ[ 'tony-cartoon' ].widNum } // What: Intrinsic Image Size. Why: The browser should hold the image's space before it loads, so nothing below it shifts. How: The width and height give its aspect ratio, while the CSS still sets its displayed size.
 
 							alt='Cartoon illustration of Tony'
-						/>{ /* What: Portrait Cartoon Image Element. Why: The hero shows Tony as his cartoon. How: This loads the cartoon portrait. */ }
+						/>{ /* What: Portrait Cartoon Image Element. Why: The hero shows Tony as his cartoon. How: This loads the copy that suits the screen, ahead of the page's other images. */ }
 
 
 					</div>

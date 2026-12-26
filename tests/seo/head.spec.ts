@@ -3,8 +3,9 @@
 
 // #region Imports
 
-import { expect } from '@playwright/test'; // What: Expect. Why: Each check passes only when the page says what it should. How: This asserts on what each check reads, such as the page's head.
-import { test   } from '@playwright/test'; // What: Test. Why: Each route and each file is its own test. How: This declares them.
+import { expect       } from '@playwright/test'; // What: Expect. Why: Each check passes only when the page says what it should. How: This asserts on what each check reads, such as the page's head.
+import { readFileSync } from 'node:fs';          // What: Read File Sync. Why: Netlify's rewrite rules are read from the file itself, since the dev server never applies them. How: This reads public/_redirects as text.
+import { test         } from '@playwright/test'; // What: Test. Why: Each route and each file is its own test. How: This declares them.
 
 // #endregion Imports
 
@@ -19,8 +20,8 @@ import { test   } from '@playwright/test'; // What: Test. Why: Each route and ea
  * describe him accurately. That covers the head's tags, such as the canonical,
  * and the structured data, which has to match what the page itself shows. The
  * social preview tags and the card they point at, the icons the head links
- * to, and the crawler files, such as the sitemap, are checked against what
- * they promise.
+ * to, and the files crawlers and AI tools read, such as the sitemap, are
+ * checked against what they promise.
  *
  * Sections:
  *  - Constants
@@ -209,11 +210,11 @@ test( 'the 404 page stays out of search results', async ( { page : curPagObj } )
 
 	await curPagObj.goto( '/no-such-page' ); // What: Unknown Address Open Call. Why: Every unknown path shows the 404 page. How: This loads one.
 
-	await expect( curPagObj.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', 'noindex' );  // What: Noindex Assertion. Why: Search engines must leave the page out. How: This checks the robots tag.
-	await expect( curPagObj.locator( 'link[rel="canonical"]' ) ).toHaveAttribute( 'href', LIV_URL_STR ); // What: Canonical Assertion. Why: The 404 page keeps the home page's canonical beside its noindex, as CLAUDE.md records. How: This checks the canonical link names the live address.
-	await expect( curPagObj ).toHaveTitle( "Page Not Found | Tony's Toppers" );                          // What: Not Found Title Assertion. Why: The page needs a title of its own. How: This checks it.
-	await expect( curPagObj.locator( 'meta[name="description"]' ) ).toHaveCount( 1 );                    // What: Single Description Assertion. Why: Every route should carry exactly one description, and the 404 page keeps index.html's. How: This checks there's exactly one.
-	await expect( curPagObj.getByRole( 'heading', { level : 1 } ) ).toHaveCount( 1 );                    // What: Single Heading Assertion. Why: Every page should have exactly one h1. How: This checks the 404 page has one.
+	await expect( curPagObj.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', 'noindex' ); // What: Noindex Assertion. Why: Search engines must leave the page out. How: This checks the robots tag.
+	await expect( curPagObj.locator( 'link[rel="canonical"]' ) ).toHaveCount( 0 );                      // What: No Canonical Assertion. Why: The home page's canonical would claim this page is a copy of it. How: This checks the page has none.
+	await expect( curPagObj ).toHaveTitle( "Page Not Found | Tony's Toppers" );                         // What: Not Found Title Assertion. Why: The page needs a title of its own. How: This checks it.
+	await expect( curPagObj.locator( 'meta[name="description"]' ) ).toHaveCount( 1 );                   // What: Single Description Assertion. Why: Every route should carry exactly one description, and the 404 page keeps index.html's. How: This checks there's exactly one.
+	await expect( curPagObj.getByRole( 'heading', { level : 1 } ) ).toHaveCount( 1 );                   // What: Single Heading Assertion. Why: Every page should have exactly one h1. How: This checks the 404 page has one.
 
 
 } );
@@ -360,6 +361,51 @@ test( 'the sitemap lists the home page alone', async ( { request : reqCotObj } )
 
 	expect( sitResObj.ok() ).toBe( true );                                                            // What: Sitemap Served Assertion. Why: The file has to answer before its addresses are read. How: This checks the request succeeds, while the checks below catch the app standing in for a missing file.
 	expect( sitTexStr.match( /<loc>([^<]*)<\/loc>/g ) ).toEqual( [ `<loc>${ LIV_URL_STR }</loc>` ] ); // What: Home Entry Assertion. Why: The home page is the only indexable page. How: This checks the sitemap's entries are exactly its canonical address.
+
+
+} );
+
+
+
+test( 'llms.txt sums up the business as the page does', async ( { page : curPagObj, request : reqCotObj } ) => { // What: AI Summary Test. Why: An AI assistant may repeat what the file says, so it has to be real text rather than the app's page, and true to the site. How: This fetches the file and checks its type, its opening lines, its link to the home page, and its phone and pieces against the page.
+
+
+	const llmResObj = await reqCotObj.get( '/llms.txt' ); // What: Large-Language-Model Response Object. Why: The file is read the way an AI tool reads it. How: This fetches it from the site.
+	const llmTexStr = await llmResObj.text();             // What: Large-Language-Model Text String. Why: Its lines are checked as written. How: This reads the response body.
+
+
+	await curPagObj.goto( '/' ); // What: Home Open Call. Why: The file's facts are compared with the page's. How: This loads the root path.
+
+
+	const pagTexStr = await curPagObj.locator( 'body' ).textContent() ?? '';                         // What: Page Text String. Why: The phone in the file has to be the one the page shows. How: This reads the page's text as written.
+	const filNamArr = await curPagObj.locator( '#products button[aria-pressed]' ).allTextContents(); // What: Filter Name Array. Why: The file has to list the kinds of piece the page shows. How: This reads the Products section's filter buttons, whose first is "All".
+
+	const llmPhoStr = llmTexStr.match( /^- Phone: (.+)$/m )?.[ 1 ] ?? 'missing'; // What: Large-Language-Model Phone String. Why: The number is checked against the page. How: This reads the file's phone line.
+
+
+	expect( llmResObj.headers()[ 'content-type' ] ).toMatch( /^text\/plain/ );       // What: Plain Text Assertion. Why: The app's page would answer in the file's place if it went missing. How: This checks the type the server sends.
+	expect( llmTexStr ).toMatch( /^# Tony's Toppers\n\n> [^\n]*Bolivar, Missouri/ ); // What: Opening Lines Assertion. Why: The format opens with one top heading, then a summary in a quote. How: This checks both, and that the summary names the town.
+	expect( llmTexStr ).toContain( `](${ LIV_URL_STR })` );                          // What: Home Link Assertion. Why: An assistant should be able to reach the site itself. How: This checks the file links the home page's live address.
+	expect( pagTexStr ).toContain( llmPhoStr );                                      // What: Phone Match Assertion. Why: A wrong number would send callers elsewhere. How: This checks the page shows the file's number.
+	expect( filNamArr.length ).toBeGreaterThan( 1 );                                 // What: Filter Presence Assertion. Why: "All" alone would pass the loop below without checking a kind of piece. How: This checks the page has filters past it.
+
+
+	for ( const filNamStr of filNamArr.slice( 1 ) ) expect( llmTexStr.toLowerCase() ).toContain( filNamStr.trim().toLowerCase() ); // What: Piece Match Loop. Why: The file has to list every kind of piece the page does. How: This looks for each filter's name past "All" in the file, whatever its capitals.
+
+
+} );
+
+
+
+test( '_redirects sends unknown addresses to the 404 page, with a 404 status in /.well-known/', () => { // What: Well-Known Rule Test. Why: AI tools look for manifests there, and the fallback would answer with the app's page, which they read as a broken manifest. How: This reads the file Netlify reads and checks both rules are there, the folder's 404 before the fallback.
+
+
+	const rulLisArr = readFileSync( new URL( '../../public/_redirects', import.meta.url ), 'utf8' ).split( '\n' ).map( ( linCurStr ) => linCurStr.trim().split( /\s+/ ).join( ' ' ) ); // What: Rule List Array. Why: Netlify reads the rules line by line, first match first. How: This writes each line's fields one space apart.
+
+
+	expect( rulLisArr ).toContain( '/.well-known/* /404.html 404' );                                                       // What: Rule Found Assertion. Why: Without the rule the folder would fall through to the app's page. How: This checks the file holds it.
+	expect( rulLisArr ).toContain( '/* /404.html 200' );                                                                   // What: Fallback Found Assertion. Why: Every other unknown address needs the 404 page. How: This checks the file holds its rule.
+	expect( rulLisArr.indexOf( '/.well-known/* /404.html 404' ) ).toBeLessThan( rulLisArr.indexOf( '/* /404.html 200' ) ); // What: Rule Order Assertion. Why: Netlify uses the first rule that matches, so the fallback has to come later. How: This compares their places.
 
 
 } );

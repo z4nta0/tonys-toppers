@@ -3,12 +3,16 @@
 
 // #region Imports
 
-import cssModObj from './about.module.css';   // What: CSS Module Object. Why: The section is styled in its own module, whose class names Vite hashes. How: Each element with a class reads it from this object.
-import logSvgUrl from './logo.svg';           // What: Logo SVG URL. Why: The About section shows the Tony's Toppers logo over his portrait's corner, and Vite fingerprints and checks an imported image. How: This imports the logo's built URL for its img.
-import porWebUrl from './tony-portrait.webp'; // What: Portrait WebP URL. Why: The About section shows Tony's portrait, and Vite fingerprints and checks an imported image. How: This imports the photo's built URL for its img.
+import cssModObj from './about.module.css';          // What: CSS Module Object. Why: The section is styled in its own module, whose class names Vite hashes. How: Each element with a class reads it from this object.
+import logSvgUrl from './logo.svg';                  // What: Logo SVG URL. Why: The About section shows the Tony's Toppers logo over his portrait's corner, and Vite fingerprints and checks an imported image. How: This imports the logo's built URL for its img.
+import porMedUrl from './tony-portrait-medium.webp'; // What: Portrait Medium URL. Why: Most screens need only the portrait's medium copy. How: Vite resolves this to the image's built URL, which the portrait's srcSet offers.
+import porSmaUrl from './tony-portrait-small.webp';  // What: Portrait Small URL. Why: A plain narrow screen needs only the portrait's small copy. How: Vite resolves this to the image's built URL, which the portrait's srcSet offers.
+import porWebUrl from './tony-portrait.webp';        // What: Portrait WebP URL. Why: The About section shows Tony's portrait, and Vite fingerprints and checks an imported image. How: This imports the photo's built URL for its img.
 
 
-import { PHO_SIZ_OBJ } from './photo-sizes.ts'; // What: Photo Size Object. Why: The portrait's img carries its intrinsic size, so the page doesn't shift while it loads. How: This looks up the portrait's width and height.
+import { PHO_SIZ_OBJ } from './photo-sizes.ts';   // What: Photo Size Object. Why: The portrait's img carries its intrinsic size, so the page doesn't shift while it loads. How: This looks up the portrait's width and height.
+import { phoSetFun   } from './photo-sources.ts'; // What: Photo Set Function. Why: The browser chooses between the portrait's copies by width. How: The portrait's srcSet attribute calls this with the three addresses.
+import { POR_SIZ_STR } from './photo-sources.ts'; // What: Portrait Sizes String. Why: The browser needs the portrait's drawn width to choose a copy. How: The portrait's sizes attribute reads this.
 
 // #endregion Imports
 
@@ -101,11 +105,13 @@ function AboSecCom () : React.JSX.Element {
 
 								height={ PHO_SIZ_OBJ[ 'tony-portrait' ].heiNum } // What: Intrinsic Image Size. Why: The browser should hold the image's space before it loads, so nothing below it shifts. How: The width and height give its aspect ratio, while the CSS still sets its displayed size.
 								loading='lazy'
+								sizes={ POR_SIZ_STR }
 								src={ porWebUrl }
+								srcSet={ phoSetFun( 'tony-portrait', porSmaUrl, porMedUrl, porWebUrl ) }
 								width={ PHO_SIZ_OBJ[ 'tony-portrait' ].widNum } // What: Intrinsic Image Size. Why: The browser should hold the image's space before it loads, so nothing below it shifts. How: The width and height give its aspect ratio, while the CSS still sets its displayed size.
 
 								alt='Portrait of Tony Mawhiney'
-							/>{ /* What: Portrait Photo Image Element. Why: Visitors see who Tony is. How: This loads his portrait only as it nears the screen, at its own width and height so the frame doesn't shift when it arrives. */ }
+							/>{ /* What: Portrait Photo Image Element. Why: Visitors see who Tony is. How: This loads the copy that suits the screen only as it nears view, at the portrait's own width and height so the frame doesn't shift when it arrives. */ }
 
 
 						</div>
@@ -116,10 +122,13 @@ function AboSecCom () : React.JSX.Element {
 							<img
 								className={ cssModObj.logBadIma }
 
+								height={ 936 } // What: Intrinsic Image Size. Why: The browser should know the logo's shape before it loads. How: The width and height match the SVG's 936 by 936 viewBox, while the CSS still sets its displayed size.
+								loading='lazy'
 								src={ logSvgUrl }
+								width={ 936 } // What: Intrinsic Image Size. Why: The browser should know the logo's shape before it loads. How: The width and height match the SVG's 936 by 936 viewBox, while the CSS still sets its displayed size.
 
 								alt="Tony's Toppers logo"
-							/>{ /* What: Logo Badge Image Element. Why: The badge shows the business's logo. How: This loads the full logo. */ }
+							/>{ /* What: Logo Badge Image Element. Why: The badge shows the business's logo. How: This loads the full logo only as it nears the screen. */ }
 
 
 						</div>

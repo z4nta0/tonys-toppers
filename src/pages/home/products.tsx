@@ -6,12 +6,13 @@
 import cssModObj from './products.module.css'; // What: CSS Module Object. Why: The section is styled in its own module, whose class names Vite hashes. How: Each element with a class reads it from this object.
 
 
-import { CAT_REC_ARR     } from './catalog.ts'; // What: Category Record Array. Why: The grid offers a filter button per category. How: Each row gives a button its slug and label.
-import { PRO_REC_ARR     } from './catalog.ts'; // What: Product Record Array. Why: The grid shows the catalog's photos. How: The chosen filter decides which records become cards.
-import { useLayoutEffect } from 'react';        // What: Use Layout Effect. Why: The leftover cards should be centered before the grid is drawn. How: This measures the grid's columns right after React commits it, before the browser paints.
-import { useMemo         } from 'react';        // What: Use Memo. Why: The visible cards only change when the filter does. How: This keeps the filtered list between renders.
-import { useRef          } from 'react';        // What: Use Ref. Why: The grid's columns are measured on the grid element itself. How: This holds that element.
-import { useState        } from 'react';        // What: Use State. Why: The grid remembers which filter is chosen and how many columns it has. How: This holds each value.
+import { CAT_REC_ARR } from './catalog.ts';       // What: Category Record Array. Why: The grid offers a filter button per category. How: Each row gives a button its slug and label.
+import { PRO_REC_ARR } from './catalog.ts';       // What: Product Record Array. Why: The grid shows the catalog's photos. How: The chosen filter decides which records become cards.
+import { PRO_SIZ_STR } from './photo-sources.ts'; // What: Product Sizes String. Why: The browser needs a card photo's drawn width to choose a copy. How: Each photo's sizes attribute reads this.
+import { useEffect   } from 'react';              // What: Use Effect. Why: Centering the leftover cards takes the grid's column count, which only the browser's layout gives. How: This starts watching the grid after React commits it.
+import { useMemo     } from 'react';              // What: Use Memo. Why: The visible cards only change when the filter does. How: This keeps the filtered list between renders.
+import { useRef      } from 'react';              // What: Use Ref. Why: The grid's columns are measured on the grid element itself. How: This holds that element.
+import { useState    } from 'react';              // What: Use State. Why: The grid remembers which filter is chosen and how many columns it has. How: This holds each value.
 
 
 import type { CatSluTyp } from './catalog.ts'; // What: Category Slug Type. Why: A filter key is a category's slug or `all`. How: This types the filter state.
@@ -97,7 +98,7 @@ function ProSecCom () : React.JSX.Element {
 	const [ griColObj, setGriColObj ] = useState( { couNum : 1, steNum : 0 } ); // What: Grid Column Object And Setter. Why: Centering the leftover cards takes the grid's column count and the distance from one column to the next. How: This holds both, starting at one column until the grid is measured.
 
 
-	useLayoutEffect( () => { // What: Grid Column Effect. Why: The grid fits as many columns as its width allows, so the leftover cards' offset changes as it resizes. How: This measures the grid once before its first paint, then again whenever its size changes.
+	useEffect( () => { // What: Grid Column Effect. Why: The grid fits as many columns as its width allows, so the leftover cards' offset changes as it resizes. How: This watches the grid, and measures it at the observer's first report and whenever its size changes.
 
 
 		const griCurEle = griDivRef.current!; // What: Grid Current Element. Why: The observer watches the grid itself. How: This reads it from its reference. // What: Non-Null Note. Why: React fills the reference before a layout effect runs. How: The grid always renders, so the reference holds it here.
@@ -124,10 +125,7 @@ function ProSecCom () : React.JSX.Element {
 		};
 
 
-		meaColFun(); // What: First Measure Call. Why: The leftover cards should be centered in the grid's first frame, and a state update made in a layout effect is applied before the browser paints. How: This measures the grid once right away, before the observer's own first report.
-
-
-		const resObsObj = new ResizeObserver( meaColFun ); // What: Resize Observer Object. Why: The column count changes with the grid's width. How: This measures the grid on each resize, including once as observing starts.
+		const resObsObj = new ResizeObserver( meaColFun ); // What: Resize Observer Object. Why: The column count changes with the grid's width. How: This measures the grid on each resize, including once as observing starts, when the page's layout is already worked out, so reading it costs the first load nothing.
 
 
 		resObsObj.observe( griCurEle ); // What: Grid Observe Call. Why: A change in the column count resizes the grid too, even above the content cap where its width holds, since each card's height follows its column's width. How: This starts watching it.
@@ -262,11 +260,13 @@ function ProSecCom () : React.JSX.Element {
 
 									height={ proRecObj.heiNum } // What: Intrinsic Image Size. Why: The browser should hold the image's space before it loads, so nothing below it shifts. How: The width and height give its aspect ratio, while the CSS still sets its displayed size.
 									loading='lazy'
+									sizes={ PRO_SIZ_STR }
 									src={ proRecObj.imaStr }
+									srcSet={ proRecObj.setStr }
 									width={ proRecObj.widNum } // What: Intrinsic Image Size. Why: The browser should hold the image's space before it loads, so nothing below it shifts. How: The width and height give its aspect ratio, while the CSS still sets its displayed size.
 
 									alt={ proRecObj.altStr }
-								/>{ /* What: Product Photo Image Element. Why: The card shows its piece. How: This loads the photo only as it nears the screen, at its own width and height so the card doesn't shift when it arrives. */ }
+								/>{ /* What: Product Photo Image Element. Why: The card shows its piece. How: This loads the copy that suits the screen only as it nears view, at the photo's own width and height so the card doesn't shift when it arrives. */ }
 
 
 							</div>
