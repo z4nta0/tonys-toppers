@@ -114,4 +114,4 @@ on Ko-fi. It's never required, and always appreciated.
 
 ## License
 
-See [LICENSE](LICENSE).
+The code is copyright Gary S. Walton, all rights reserved, with Tony Mawhiney granted full use of it for his own website. The Tony's Toppers name, logos, photos, and written content belong to Tony Mawhiney. See [LICENSE.md](LICENSE.md) for the full terms.

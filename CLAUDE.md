@@ -37,6 +37,9 @@ form a shop could build on.
 ## Content
 Decided 2026-10-10. Claude drafts the product photos' alt text and an About
 paragraph covering all 8 categories, and the user confirms them for accuracy.
+- **The license** (since 2026-12-26) is the user-level client one, in
+  `LICENSE.md`: the code is Gary S. Walton's, Tony may use it freely for his
+  site, and his name, photos, and words are his. It replaced an MIT license.
 - **Bolivar is Tony's hometown** (confirmed by the user 2026-10-30), so
   comments may call it that, though the About story only says he lives there
   and moved to Grandview after high school.
