@@ -4,7 +4,7 @@
 // #region Imports
 
 import { PHO_SIZ_OBJ } from './photo-sizes.ts';   // What: Photo Size Object. Why: Every card's img carries its photo's intrinsic size. How: Each record looks its photo's width and height up by file name.
-import { phoSetFun   } from './photo-sources.ts'; // What: Photo Set Function. Why: The browser chooses between a photo's copies by width. How: setUrlFun calls this with the three copies' addresses.
+import { phoSetFun   } from './photo-sources.ts'; // What: Photo Set Function. Why: The browser chooses between a photo's copies by width. How: setUrlFun calls this with the copies' addresses.
 
 // #endregion Imports
 
@@ -16,8 +16,8 @@ import { phoSetFun   } from './photo-sources.ts'; // What: Photo Set Function. W
  * @summary
  * The product photos the home page shows, and the categories they belong to.
  * Every photo lives in src/assets/products, is imported at build time, and
- * carries its size from photo-sizes.ts, with a small and a medium copy beside
- * it for the screens that need fewer pixels. A single piece's photo is named
+ * carries its size from photo-sizes.ts, with three smaller copies beside it
+ * for the screens that need fewer pixels. A single piece's photo is named
  * after its category and its number (pen-topper-3.webp), so each category's
  * photos are read straight from the folder in number order, and adding one
  * only means adding its file and its description in PHO_ALT_OBJ, then running
@@ -262,8 +262,8 @@ function phoNamFun ( catSluStr : CatSluTyp ) : string[] {
 
 
 
-const phoUrlFun = ( filNamStr : string ) => PRO_URL_OBJ[ `../../assets/products/${ filNamStr }.webp` ];                                                                 // What: Photo URL Function. Why: Every card looks its photo up the same way. How: This returns the photo's built URL by its file name.
-const setUrlFun = ( filNamStr : string ) => phoSetFun( filNamStr, phoUrlFun( `${ filNamStr }-small` ), phoUrlFun( `${ filNamStr }-medium` ), phoUrlFun( filNamStr ) ); // What: Set URL Function. Why: Every photo offers its copies the same way. How: This looks up the three copies' built URLs and lists them by width.
+const phoUrlFun = ( filNamStr : string ) => PRO_URL_OBJ[ `../../assets/products/${ filNamStr }.webp` ]; // What: Photo URL Function. Why: Every card looks its photo up the same way. How: This returns the photo's built URL by its file name.
+const setUrlFun = ( filNamStr : string ) => phoSetFun( filNamStr, phoUrlFun( `${ filNamStr }-small` ), phoUrlFun( `${ filNamStr }-medium` ), phoUrlFun( filNamStr ), phoUrlFun( `${ filNamStr }-xsmall` ) ); // What: Set URL Function. Why: Every photo offers its copies the same way. How: This looks up the four copies' built URLs and lists them by width.
 
 
 
@@ -301,7 +301,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Product Record Array. Why: The Prod
 			imaStr : phoUrlFun( filNamStr ),                                    // What: Image String. Why: The card shows its photo. How: This looks up the built URL.
 			labStr : CAT_LAB_OBJ[ catRecObj.sluStr ],                           // What: Label String. Why: The card names its kind. How: This is the category's singular label.
 			namStr : `${ CAT_LAB_OBJ[ catRecObj.sluStr ] } ${ filIndNum + 1 }`, // What: Name String. Why: The card has a title. How: This joins the label and the photo's number.
-			setStr : setUrlFun( filNamStr ),                                    // What: Set String. Why: The browser chooses between the photo's copies by width. How: This lists all three.
+			setStr : setUrlFun( filNamStr ),                                    // What: Set String. Why: The browser chooses between the photo's copies by width. How: This lists all four.
 			widNum : PHO_SIZ_OBJ[ filNamStr ].widNum                            // What: Width Number. Why: The img carries its photo's size. How: This looks up the photo's width by its file name.
 
 
@@ -318,7 +318,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Product Record Array. Why: The Prod
 			imaStr : phoUrlFun( setRecObj.filStr ),                      // What: Image String. Why: The card shows its photo. How: This looks up the built URL.
 			labStr : 'Pen Topper & Wine Stopper',                        // What: Label String. Why: The card names both kinds it shows. How: This joins the two labels.
 			namStr : `Pen Topper & Wine Stopper Set ${ setIndNum + 1 }`, // What: Name String. Why: The card has a title. How: This names the set and its number.
-			setStr : setUrlFun( setRecObj.filStr ),                      // What: Set String. Why: The browser chooses between the photo's copies by width. How: This lists all three.
+			setStr : setUrlFun( setRecObj.filStr ),                      // What: Set String. Why: The browser chooses between the photo's copies by width. How: This lists all four.
 			widNum : PHO_SIZ_OBJ[ setRecObj.filStr ].widNum              // What: Width Number. Why: The img carries its photo's size. How: This looks up the photo's width by its file name.
 
 
@@ -338,7 +338,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Product Record Array. Why: The Prod
 		imaStr : phoUrlFun( faiRecObj.filStr ),          // What: Image String. Why: The card shows its photo. How: This looks up the built URL.
 		labStr : 'Craft Fair Table',                     // What: Label String. Why: The card names what it shows. How: This calls it "Craft Fair Table".
 		namStr : `Craft Fair Table ${ faiIndNum + 1 }`,  // What: Name String. Why: The card has a title. How: This names the table and its number.
-		setStr : setUrlFun( faiRecObj.filStr ),          // What: Set String. Why: The browser chooses between the photo's copies by width. How: This lists all three.
+		setStr : setUrlFun( faiRecObj.filStr ),          // What: Set String. Why: The browser chooses between the photo's copies by width. How: This lists all four.
 		widNum : PHO_SIZ_OBJ[ faiRecObj.filStr ].widNum  // What: Width Number. Why: The img carries its photo's size. How: This looks up the photo's width by its file name.
 
 

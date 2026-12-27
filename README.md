@@ -56,7 +56,7 @@ npm run preview
 The photos, the social preview card, and the icons are all rendered by scripts, so they can be rebuilt whenever something changes:
 
 ```bash
-npm run photos    # resizes design/photos/ into three WebP copies each in src/, each piece cropped to a square, so every screen loads the smallest that looks sharp, and writes their sizes to src/pages/home/photo-sizes.ts
+npm run photos    # resizes design/photos/ into three or four WebP copies each in src/, each piece cropped to a square, so every screen loads the smallest that looks sharp, and writes their sizes to src/pages/home/photo-sizes.ts
 npm run og-image  # captures design/og-image/card.html as public/og-image-2.jpg
 npm run icons     # renders favicon.ico, the PNG icons, and the Apple touch icon from public/favicon.svg
 ```
