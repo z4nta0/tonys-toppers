@@ -98,25 +98,27 @@ const PRO_SIZ_STR = [ // What: Product Sizes String. Why: The browser picks a co
  * @param smaUrlStr - Small URL String: The small copy's address.
  * @param medUrlStr - Medium URL String: The medium copy's address.
  * @param larUrlStr - Large URL String: The full copy's address.
+ * @param xsmUrlStr - Extra Small URL String: The extra small copy's address,
+ *                    empty by default for a photo without one.
  *
  * @returns The srcset text.
  *
  * @example
  * ```ts
- * phoSetFun('keychain-1', '/s.webp', '/m.webp', '/l.webp')
- * // => '/s.webp 328w, /m.webp 560w, /l.webp 843w'
+ * phoSetFun('tony-portrait', '/s.webp', '/m.webp', '/l.webp')
+ * // => '/s.webp 328w, /m.webp 580w, /l.webp 756w'
  * ```
  *
 */
 
-function phoSetFun ( filNamStr : string, smaUrlStr : string, medUrlStr : string, larUrlStr : string ) : string {
+function phoSetFun ( filNamStr : string, smaUrlStr : string, medUrlStr : string, larUrlStr : string, xsmUrlStr = '' ) : string {
 
 
 	const phoSizObj = PHO_SIZ_OBJ[ filNamStr ]; // What: Photo Size Object. Why: Each address needs its copy's true width. How: This looks the photo's row up by its file name.
 
 
 
-	return `${ smaUrlStr } ${ phoSizObj.smaNum }w, ${ medUrlStr } ${ phoSizObj.medNum }w, ${ larUrlStr } ${ phoSizObj.widNum }w`; // What: Source Set Return. Why: The browser reads each copy as an address and a width. How: This joins the three, smallest first.
+	return `${ xsmUrlStr && `${ xsmUrlStr } ${ phoSizObj.xsmNum }w, ` }${ smaUrlStr } ${ phoSizObj.smaNum }w, ${ medUrlStr } ${ phoSizObj.medNum }w, ${ larUrlStr } ${ phoSizObj.widNum }w`; // What: Source Set Return. Why: The browser reads each copy as an address and a width. How: This joins the copies, smallest first, leaving out the extra small one when it isn't given.
 
 
 }

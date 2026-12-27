@@ -24,12 +24,13 @@ import { writeFileSync } from 'node:fs';          // What: Write File Sync. Why:
  * cropped to a square, so every product card shows one the same way, at its
  * middle unless CRO_BOX_OBJ names a better part, and any other photo is
  * cropped only where that table says (booth-1 is a phone screenshot, cropped
- * to the photo inside it). Each is then written as three copies, a small and a
- * medium one for the screens that need fewer pixels and a full one, which the
- * page offers the browser by width. Each copy is scaled down to fit its box,
- * never scaled up, and the full one is no more than three times the largest
- * size the site shows it at. Each is encoded at the lowest quality that shows
- * no difference from the original at the size it's drawn. It then writes
+ * to the photo inside it). Each is then written as several copies, a full one
+ * and smaller ones for the screens that need fewer pixels, which the page
+ * offers the browser by width. Each copy is scaled down to fit its box, never
+ * scaled up, and the full one is no more than three times the largest size the
+ * site shows it at. Each is encoded at the lowest quality that shows no
+ * difference from the original at the size it's drawn, and the smallest ones
+ * lower still where a busy photo would leave a heavy file. It then writes
  * src/pages/home/photo-sizes.ts, the full copy's width and height and the
  * smaller copies' widths, which the page's img elements read so nothing shifts
  * while photos load and the browser can choose between the copies. Run it with
@@ -50,18 +51,19 @@ import { writeFileSync } from 'node:fs';          // What: Write File Sync. Why:
 
 // #region Constants
 
-type BoxRecTyp = { heiNum : number, widNum : number };                          // What: Box Record Type. Why: A copy's box is the most room it may take. How: This names its height and width in pixels, Infinity for no limit.
-type KinRecTyp = { larObj : BoxRecTyp, medObj : BoxRecTyp, smaObj : BoxRecTyp }; // What: Kind Record Type. Why: Every kind of photo ships as three copies. How: This names the full, medium, and small copies' boxes.
+type BoxRecTyp = { heiNum : number, widNum : number };                                                // What: Box Record Type. Why: A copy's box is the most room it may take. How: This names its height and width in pixels, Infinity for no limit.
+type KinRecTyp = { larObj : BoxRecTyp, medObj : BoxRecTyp, smaObj : BoxRecTyp, xsmObj? : BoxRecTyp }; // What: Kind Record Type. Why: Every kind of photo ships as three copies, and one shown in a product card as a fourth. How: This names the full, medium, small, and extra small copies' boxes.
 
 const BOX_REC_OBJ : Record< string, KinRecTyp > = { // What: Box Record Object. Why: Each kind of photo is shown at a different size. The full copy should be about three times its size on a 1,920px screen, enough for the densest phone screens, while never more than three times the largest size it's shown at, and the smaller copies should suit a phone. How: This maps each kind to its copies' boxes.
 
 
-	'booth' : { // What: Booth Boxes. Why: The gallery crops a booth shot to fill frames about 348px wide on a 1,920px screen, about 398px at 900px, where it drops to two columns, and about 177px on a phone. How: This caps the widths at three times the 1,920px frame, still about 2.6 times the 900px one, at a dense phone's needs, and at a mid-range phone's.
+	'booth' : { // What: Booth Boxes. Why: The gallery crops a booth shot to fill frames about 348px wide on a 1,920px screen, about 398px at 900px, where it drops to two columns, and about 177px on a phone, and a filter shows it in a product card. How: This caps the widths at three times the 1,920px frame, still about 2.6 times the 900px one, at a dense phone's needs, at a mid-range phone's, and at a product card's on a laptop.
 
 
 		larObj : { heiNum : Infinity, widNum : 1044 }, // What: Large Object. Why: Dense wide screens need the most pixels. How: This caps the width alone.
 		medObj : { heiNum : Infinity, widNum : 560  }, // What: Medium Object. Why: The densest phones draw the frame about 166px wide at 3x. How: This caps the width alone.
-		smaObj : { heiNum : Infinity, widNum : 328  }  // What: Small Object. Why: PageSpeed's test phone draws the frame about 310 pixels wide. How: This caps the width alone.
+		smaObj : { heiNum : Infinity, widNum : 328  }, // What: Small Object. Why: PageSpeed's test phone draws the frame about 310 pixels wide. How: This caps the width alone.
+		xsmObj : { heiNum : Infinity, widNum : 224  }  // What: Extra Small Object. Why: A plain laptop screen draws a product card's photo no wider than this. How: This caps the width alone.
 
 
 	},
@@ -86,12 +88,13 @@ const BOX_REC_OBJ : Record< string, KinRecTyp > = { // What: Box Record Object. 
 
 	},
 
-	'product' : { // What: Product Boxes. Why: A product card shows its photo as a square about 281px wide on a 1,920px screen, growing on wider ones, and about 177px on a phone. How: This caps the widths at three times the 1,920px size, a dense phone's needs, and a mid-range phone's.
+	'product' : { // What: Product Boxes. Why: A product card shows its photo as a square about 281px wide on a 1,920px screen, growing on wider ones, and about 177px on a phone. How: This caps the widths at three times the 1,920px size, a dense phone's needs, a mid-range phone's, and a laptop's.
 
 
 		larObj : { heiNum : Infinity, widNum : 843 }, // What: Large Object. Why: Dense wide screens need the most pixels. How: This caps the width alone.
 		medObj : { heiNum : Infinity, widNum : 560 }, // What: Medium Object. Why: The densest phones draw the photo about 166px wide at 3x, and a dense 1,920px screen about 272px at 2x. How: This caps the width alone.
-		smaObj : { heiNum : Infinity, widNum : 328 }  // What: Small Object. Why: PageSpeed's test phone draws the photo about 310 pixels wide. How: This caps the width alone.
+		smaObj : { heiNum : Infinity, widNum : 328 }, // What: Small Object. Why: PageSpeed's test phone draws the photo about 310 pixels wide. How: This caps the width alone.
+		xsmObj : { heiNum : Infinity, widNum : 224 }  // What: Extra Small Object. Why: A plain laptop screen draws the photo about 189px to 224px wide, six to a row. How: This caps the width alone.
 
 
 	}
@@ -99,14 +102,15 @@ const BOX_REC_OBJ : Record< string, KinRecTyp > = { // What: Box Record Object. 
 
 };
 
-type CopRecTyp = { boxStr : keyof KinRecTyp, quaNum : number, sufStr : string }; // What: Copy Record Type. Why: Every photo's copies are described the same way. How: This names a copy's box key, its WebP quality, and the ending its file name takes.
+type CopRecTyp = { boxStr : keyof KinRecTyp, capBoo : boolean, quaNum : number, sufStr : string }; // What: Copy Record Type. Why: Every photo's copies are described the same way. How: This names a copy's box key, whether its file size is capped, its WebP quality, and the ending its file name takes.
 
-const COP_REC_ARR : CopRecTyp[] = [ // What: Copy Record Array. Why: Every photo ships as three copies, each encoded at the lowest quality that shows no difference at the size it's drawn, so the smaller ones, drawn on dense screens, take a lower one. How: Each row names a copy, smallest first.
+const COP_REC_ARR : CopRecTyp[] = [ // What: Copy Record Array. Why: Every photo ships as several copies, each encoded at the lowest quality that shows no difference at the size it's drawn, so the smaller ones take a lower one. How: Each row names a copy, largest first, and a photo skips one its kind has no box for.
 
 
-	{ boxStr : 'smaObj', quaNum : 0.7,  sufStr : '-small'  }, // What: Small Copy Row. Why: Most phones need only this one. How: This ends its file name in -small.
-	{ boxStr : 'medObj', quaNum : 0.75, sufStr : '-medium' }, // What: Medium Copy Row. Why: The densest phones and most wide screens need this one. How: This ends its file name in -medium.
-	{ boxStr : 'larObj', quaNum : 0.85, sufStr : ''        }  // What: Full Copy Row. Why: Dense wide screens need the most pixels. How: This keeps the photo's own name.
+	{ boxStr : 'larObj', capBoo : false, quaNum : 0.85, sufStr : ''        }, // What: Full Copy Row. Why: Dense wide screens need the most pixels. How: This keeps the photo's own name.
+	{ boxStr : 'medObj', capBoo : false, quaNum : 0.75, sufStr : '-medium' }, // What: Medium Copy Row. Why: The densest phones and most wide screens need this one. How: This ends its file name in -medium.
+	{ boxStr : 'smaObj', capBoo : true,  quaNum : 0.7,  sufStr : '-small'  }, // What: Small Copy Row. Why: Most phones need only this one. How: This ends its file name in -small.
+	{ boxStr : 'xsmObj', capBoo : true,  quaNum : 0.7,  sufStr : '-xsmall' }  // What: Extra Small Copy Row. Why: A plain laptop screen needs only this one in a product card. How: This ends its file name in -xsmall.
 
 
 ];
@@ -207,7 +211,7 @@ const encPagObj = await broInsObj.newPage(); // What: Encode Page Object. Why: T
 
 
 
-const sizRowArr : [ string, ...number[] ][] = []; // What: Size Row Array. Why: Every photo written adds a row to the sizes file. How: This collects them, each a file name, then the photo's height and its medium, small, and full widths.
+const sizRowArr : [ string, ...number[] ][] = []; // What: Size Row Array. Why: Every photo written adds a row to the sizes file. How: This collects them, each a file name, then the photo's height, its medium, small, and full widths, and its extra small width where it has one.
 
 let aftBytNum = 0; // What: After Bytes Number. Why: The run reports the photos' sizes before and after. How: This adds up the encoded files' sizes.
 let befBytNum = 0; // What: Before Bytes Number. Why: The run reports the photos' sizes before and after. How: This adds up the originals' sizes.
@@ -224,7 +228,8 @@ for ( const souFilStr of SOU_FIL_ARR ) { // What: Source File Loop. Why: Each or
 	const isaSquBoo = kinKeyStr === 'product';                                                                             // What: Is-A Square Boolean. Why: Every product card shows its photo as a square. How: This is true for a piece's photo.
 
 
-	const copConArr = COP_REC_ARR.map( ( copRecObj ) => ({ ...kinRecObj[ copRecObj.boxStr ], quaNum : copRecObj.quaNum }) ); // What: Copy Config Array. Why: The page that encodes can't read this script's tables. How: This gives each copy's box and quality, smallest copy first.
+	const copUseArr = COP_REC_ARR.filter( ( copRecObj ) => kinRecObj[ copRecObj.boxStr ] );                             // What: Copy Used Array. Why: Only a photo shown in a product card needs the extra small copy. How: This keeps the copies the photo's kind has a box for.
+	const copConArr = copUseArr.map( ( { boxStr, capBoo, quaNum } ) => ({ ...kinRecObj[ boxStr ]!, capBoo, quaNum }) ); // What: Copy Config Array. Why: The page that encodes can't read this script's tables. How: This gives each copy's box, whether its size is capped, and its quality, largest copy first. // What: Non-Null Note. Why: A kind's extra small box can be missing. How: The filter above dropped every copy without a box.
 
 	const encResArr = await encPagObj.evaluate( async ( [ souUrlStr, croBoxObj, isaSquBoo, copConArr ] ) => { // What: Encode Result Array. Why: The browser crops, scales, and encodes the photo's copies. How: This decodes the original, draws the kept part onto a canvas at each copy's fitted size, and returns each one's WebP data and size.
 
@@ -269,13 +274,33 @@ for ( const souFilStr of SOU_FIL_ARR ) { // What: Source File Loop. Why: Each or
 			outCotObj.drawImage( souImaEle, croUseObj.lefNum, croUseObj.topNum, croUseObj.widNum, croUseObj.heiNum, 0, 0, outWidNum, outHeiNum ); // What: Photo Draw Call. Why: The kept part of the original fills the canvas. How: This draws the crop rectangle scaled to the canvas.
 
 
+			const encB64Fun = ( quaNum : number ) => outCanEle.toDataURL( 'image/webp', quaNum ).split( ',' )[ 1 ]; // What: Encode Base64 Function. Why: A heavy copy is encoded again at a lower quality. How: This encodes the canvas as WebP and keeps the data after the data URL's comma.
+
+
+
+			const maxBytNum = copConObj.capBoo ? outHeiNum * outWidNum / 6 + 4096 : Infinity; // What: Maximum Bytes Number. Why: PageSpeed calls a photo heavy once it's 4 KB over a sixth of a byte per pixel. How: This is that limit for a capped copy, and none for the others.
+
+			let quaCurNum = copConObj.quaNum;       // What: Quality Current Number. Why: A heavy copy steps its quality down. How: This starts at the copy's own quality.
+			let b64CurStr = encB64Fun( quaCurNum ); // What: Base64 Current String. Why: The encoded photo crosses back from the page as base64 text. How: This holds the latest encoding.
+
+
+			while ( b64CurStr.length * 0.75 > maxBytNum && quaCurNum > 0.5 ) { // What: Quality Step Loop. Why: Glitter and beads leave some small copies heavy at the usual quality. How: This lowers the quality a step at a time until the file, three quarters the length of its base64 text, fits the limit, stopping near 0.5, where the loss would start to show.
+
+
+				quaCurNum -= 0.05;                  // What: Quality Step Decrease. Why: Small steps keep as much quality as the limit allows. How: This lowers it by 0.05.
+				b64CurStr = encB64Fun( quaCurNum ); // What: Base64 Current Assignment. Why: The copy is encoded at the new quality. How: This replaces the last encoding.
+
+
+			}
+
+
 
 			return { // What: Encode Result Return. Why: Node writes the file and records its size. How: This hands back the WebP's base64 data, its height, and its width.
 
 
-				b64Str : outCanEle.toDataURL( 'image/webp', copConObj.quaNum ).split( ',' )[ 1 ], // What: Base64 String. Why: The encoded photo crosses back from the page as base64 text. How: This encodes the canvas as WebP and keeps the data after the data URL's comma.
-				heiNum : outHeiNum,                                                               // What: Height Number. Why: The sizes file records the full copy's height. How: This is the canvas's height.
-				widNum : outWidNum                                                                // What: Width Number. Why: The sizes file records every copy's width. How: This is the canvas's width.
+				b64Str : b64CurStr, // What: Base64 String. Why: Node writes the file from it. How: This is the last encoding.
+				heiNum : outHeiNum, // What: Height Number. Why: The sizes file records the full copy's height. How: This is the canvas's height.
+				widNum : outWidNum  // What: Width Number. Why: The sizes file records every copy's width. How: This is the canvas's width.
 
 
 			};
@@ -288,7 +313,7 @@ for ( const souFilStr of SOU_FIL_ARR ) { // What: Source File Loop. Why: Each or
 
 
 
-	for ( const [ copIndNum, copRecObj ] of COP_REC_ARR.entries() ) { // What: Copy Write Loop. Why: Each copy is a file of its own. How: This writes them in the order they were encoded.
+	for ( const [ copIndNum, copRecObj ] of copUseArr.entries() ) { // What: Copy Write Loop. Why: Each copy is a file of its own. How: This writes them in the order they were encoded.
 
 
 		const outBufObj = Buffer.from( encResArr[ copIndNum ].b64Str, 'base64' );                                                       // What: Output Buffer Object. Why: The file is written as bytes. How: This decodes the copy's base64 data.
@@ -305,10 +330,10 @@ for ( const souFilStr of SOU_FIL_ARR ) { // What: Source File Loop. Why: Each or
 
 
 
-	const [ smaResObj, medResObj, larResObj ] = encResArr; // What: Small Result Object. Why: The browser chooses between the copies by width. How: This is the small copy's result. // What: Medium Result Object. Why: The browser chooses between the copies by width. How: This is the medium copy's result. // What: Large Result Object. Why: The full copy's size is the photo's own. How: This is the full copy's result.
+	const [ larResObj, medResObj, smaResObj, xsmResObj ] = encResArr; // What: Large Result Object. Why: The full copy's size is the photo's own. How: This is the full copy's result. // What: Medium Result Object. Why: The browser chooses between the copies by width. How: This is the medium copy's result. // What: Small Result Object. Why: The browser chooses between the copies by width. How: This is the small copy's result. // What: Extra Small Result Object. Why: The browser chooses between the copies by width. How: This is the extra small copy's result, or undefined for a photo without one.
 
 
-	sizRowArr.push( [ filNamStr, larResObj.heiNum, medResObj.widNum, smaResObj.widNum, larResObj.widNum ] ); // What: Size Row Push. Why: The sizes file lists every photo. How: This adds the photo's name, its height, and its medium, small, and full widths, which are laid out once every row is in.
+	sizRowArr.push( [ filNamStr, larResObj.heiNum, medResObj.widNum, smaResObj.widNum, larResObj.widNum, ...( xsmResObj ? [ xsmResObj.widNum ] : [] ) ] ); // What: Size Row Push. Why: The sizes file lists every photo. How: This adds the photo's name, its height, its medium, small, and full widths, and its extra small width where it has one, which are laid out once every row is in.
 
 
 	befBytNum += statSync( `${ PHO_DIR_STR }${ souFilStr }` ).size; // What: Before Bytes Increase. Why: The total covers every original. How: This adds this original's size.
@@ -327,8 +352,11 @@ sizRowArr.sort( ( rowOneArr, rowTwoArr ) => rowOneArr[ 0 ].localeCompare( rowTwo
 
 const keyWidNum = Math.max( ...sizRowArr.map( ( sizCurArr ) => sizCurArr[ 0 ].length ) ) + 2; // What: Key Width Number. Why: Every row's colon lines up after the longest quoted name. How: This measures the longest name plus its two quotes.
 
-const fieWidArr = [ 1, 2, 3, 4 ].map( ( fieIndNum ) => Math.max( ...sizRowArr.map( ( sizCurArr ) => String( sizCurArr[ fieIndNum ] ).length ) ) ); // What: Field Width Array. Why: Every row's fields line up in columns. How: This measures the longest height and the longest medium, small, and full widths.
-const sizLinArr = sizRowArr.map( ( [ filNamStr, ...sizValArr ], rowIndNum ) => `\t${ `'${ filNamStr }'`.padEnd( keyWidNum ) } : { ${ [ 'heiNum', 'medNum', 'smaNum', 'widNum' ].map( ( fieKeyStr, fieIndNum ) => `${ fieKeyStr } : ${ `${ sizValArr[ fieIndNum ] }${ fieIndNum === 3 ? '' : ',' }`.padEnd( fieWidArr[ fieIndNum ] + ( fieIndNum === 3 ? 0 : 1 ) ) }` ).join( ' ' ) } }${ rowIndNum === sizRowArr.length - 1 ? '' : ',' }` ); // What: Size Line Array. Why: The rows form an aligned table, as stacked one-line rows do everywhere else. How: This names each field and pads its value to its column's width, and only the last row goes without a comma.
+const fieKeyArr = [ 'heiNum', 'medNum', 'smaNum', 'widNum', 'xsmNum' ];                                                                                               // What: Field Key Array. Why: Every row names its fields the same way. How: This lists them in the order the values come, with the one only some photos have last.
+const fieWidArr = [ ...fieKeyArr.keys() ].map( ( fieIndNum ) => Math.max( ...sizRowArr.map( ( sizCurArr ) => String( sizCurArr[ fieIndNum + 1 ] ?? '' ).length ) ) ); // What: Field Width Array. Why: Every row's fields line up in columns. How: This measures each field's longest value, skipping a row without it.
+const rowTexArr = sizRowArr.map( ( [ , ...sizValArr ] ) => sizValArr.map( ( sizValNum, fieIndNum ) => `${ fieKeyArr[ fieIndNum ] } : ${ sizValNum }${ fieIndNum === sizValArr.length - 1 ? '' : ',' }`.padEnd( fieWidArr[ fieIndNum ] + 10 ) ).join( ' ' ).trimEnd() ); // What: Row Text Array. Why: The rows form an aligned table, as stacked one-line rows do everywhere else. How: This names each of a row's fields and pads all but its last to its column's width, with a comma after each but the last.
+const rowWidNum = Math.max( ...rowTexArr.map( ( rowTexStr ) => rowTexStr.length ) ); // What: Row Width Number. Why: Every row's closing brace lines up after the longest row's. How: This measures the longest row.
+const sizLinArr = sizRowArr.map( ( [ filNamStr ], rowIndNum ) => `\t${ `'${ filNamStr }'`.padEnd( keyWidNum ) } : { ${ rowTexArr[ rowIndNum ].padEnd( rowWidNum ) } }${ rowIndNum === sizRowArr.length - 1 ? '' : ',' }` ); // What: Size Line Array. Why: Each photo gets a line of its own. How: This puts the quoted name before its fields, padded so the closing braces line up, and only the last row goes without a comma.
 
 const sizTexStr = `
 
@@ -356,7 +384,7 @@ const sizTexStr = `
 
 // #region Constants
 
-type PhoSizTyp = { heiNum : number, medNum : number, smaNum : number, widNum : number }; // What: Photo Size Type. Why: Every photo's size has the same shape. How: This names its height, its medium and small copies' widths, and its own width in pixels.
+type PhoSizTyp = { heiNum : number, medNum : number, smaNum : number, widNum : number, xsmNum? : number }; // What: Photo Size Type. Why: Every photo's size has the same shape. How: This names its height, its medium and small copies' widths, its own width, and its extra small copy's width where it has one, in pixels.
 
 // #region PHO_SIZ_OBJ
 
@@ -365,7 +393,7 @@ type PhoSizTyp = { heiNum : number, medNum : number, smaNum : number, widNum : n
  *
  * @summary
  * One row per photo, keyed by its file name without the extension. Every row
- * has the same four fields, so no row needs a comment of its own:
+ * shares one shape, so no row needs a comment of its own:
  *
  * - \`heiNum\` (Number): Height Number, the full copy's height in pixels.
  *
@@ -374,6 +402,9 @@ type PhoSizTyp = { heiNum : number, medNum : number, smaNum : number, widNum : n
  * - \`smaNum\` (Number): Small Number, the small copy's width in pixels.
  *
  * - \`widNum\` (Number): Width Number, the full copy's width in pixels.
+ *
+ * - \`xsmNum\` (Number, optional): Extra Small Number, the extra small copy's
+ *   width in pixels, only on a photo a product card shows.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -405,7 +436,7 @@ export { PHO_SIZ_OBJ }; // What: Named Export. Why: The photo sizes are read by 
 
 writeFileSync( SIZ_OUT_STR, sizTexStr ); // What: Sizes Write Call. Why: The page reads the photos' sizes from this file. How: This saves it.
 
-console.log( `Wrote ${ SOU_FIL_ARR.length } photos in ${ COP_REC_ARR.length } sizes each, ${ Math.round( befBytNum / 1024 ).toLocaleString( 'en-US' ) } KB of originals into ${ Math.round( aftBytNum / 1024 ).toLocaleString( 'en-US' ) } KB, and ${ SIZ_OUT_STR }.` ); // What: Result Log Call. Why: The run should say what it wrote. How: This prints the counts, the sizes before and after, and the sizes file's path.
+console.log( `Wrote ${ SOU_FIL_ARR.length } photos in up to ${ COP_REC_ARR.length } sizes each, ${ Math.round( befBytNum / 1024 ).toLocaleString( 'en-US' ) } KB of originals into ${ Math.round( aftBytNum / 1024 ).toLocaleString( 'en-US' ) } KB, and ${ SIZ_OUT_STR }.` ); // What: Result Log Call. Why: The run should say what it wrote. How: This prints the counts, the sizes before and after, and the sizes file's path.
 
 // #endregion Module Init
 

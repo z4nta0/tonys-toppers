@@ -89,13 +89,17 @@ original in and rerunning the script. Since 2026-12-26 each photo also has a
 small copy (328px wide at most, quality 0.7) and a medium one (560px,
 quality 0.75), which phones and most laptops load instead of the full copy
 (see "## Page speed"), and the cartoon is cropped to the 896px square its
-round frame shows. The three copies of every photo come to 6,926 KB in the
-repo, of which a visitor loads one copy each. Tony's cartoon stays lossy like the
-photos (decided 2026-10-29): its original is a JPEG with halftone texture
-rather than flat artwork, and lossless came to 751 KB against 69 KB with no
-difference visible at 3x zoom. The logo and favicon come from the existing
-SVGs (`logo.svg`, `logo-no-text.svg`), and `npm run icons` renders the raster
-icons from `public/favicon.svg`.
+round frame shows. A photo a product card shows also has an extra small copy
+(224px), for plain laptop screens. The two smallest copies step their quality
+down, to about 0.5 at the lowest, until the file is within 4 KB of a sixth of a
+byte per pixel, the point where PageSpeed calls a photo heavy, which only the
+busiest few need, with no difference visible at 3x zoom. All the copies come to
+7,359 KB in the repo, of which a visitor loads one of each photo. Tony's
+cartoon stays lossy like the photos (decided 2026-10-29): its original is a
+JPEG with halftone texture rather than flat artwork, and lossless came to 751
+KB against 69 KB with no difference visible at 3x zoom. The logo and favicon
+come from the existing SVGs (`logo.svg`, `logo-no-text.svg`), and `npm run
+icons` renders the raster icons from `public/favicon.svg`.
 
 **Every product card shows its photo the same way** (decided 2026-12-26 by the
 user): a square, as wide as the card, with the frame's cream showing as an equal
@@ -162,7 +166,7 @@ src/
   main.tsx               entry point
   app.tsx                React Router setup, the bar, and the footer
   assets/                fonts/ (the self-hosted fonts) and products/ (the
-                         54 product and booth photos, three sizes each)
+                         54 product and booth photos, four sizes each)
   pages/
     home/                the home page, its five sections, catalog.ts,
                          photo-sizes.ts, photo-sources.ts, and the images
@@ -533,7 +537,9 @@ portrait ring, and wobbling sticker) when waiting for the page to settle.
   offers what the hero does; that `404.html` carries neither the canonical nor
   the preload; that every photo's `sizes` is within 4px or 3% of the width
   it's drawn at, at 14 widths from 320 to 3,440px, and each copy is as wide as
-  listed; and, in Chromium only, that `_headers` caches the assets for a year.
+  listed; that a laptop loads the 224px copy of every product photo, none heavy
+  by PageSpeed's measure; and, in Chromium only, that `_headers` caches the
+  assets for a year.
 - `npm run test:rendering`: compares a full-page screenshot of every state with
   its baseline in `tests/rendering/baselines/`, with zero tolerance and a
   per-pixel color threshold of 0. The page's clock is fixed to one date rather
@@ -610,11 +616,14 @@ Done 2026-12-26, under the user-level "## Page Speed" rule, from PageSpeed's
 mobile report on the home page (98, 100, 100, 100, with 2 of its 4 agent
 checks), following seal-and-shield and reese-roofing.
 - **Photos by width**: phones were sent the 3x copies, 1,421 KB more than
-  they needed. Each photo now offers three copies through `srcSet`, and
+  they needed. Each photo now offers three or four copies through `srcSet`, and
   `pages/home/photo-sources.ts` says how wide each place draws it. Those
   widths are the stylesheets' own arithmetic, so a change to the Products
   grid, the gallery, the portrait, or the hero's ring has to change them too,
-  which the production suite checks.
+  which the production suite checks. PageSpeed's desktop report, a plain
+  1,350px window that draws a card's photo 189px wide, then found 209 KB of
+  waste in the 328px copies, so the product and booth photos gained a 224px one,
+  and the heaviest small copies are compressed further.
 - **The hero's cartoon**, the largest first paint, asks for high priority, is
   preloaded from the built page by `vite.config.ts`'s `carPreFun`, and slides
   up without fading, since a transparent image isn't counted as painted.

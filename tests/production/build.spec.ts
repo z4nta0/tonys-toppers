@@ -206,6 +206,54 @@ test( 'the 404 page has a raw page of its own', async ( { page : curPagObj, requ
 
 
 
+test( 'a laptop loads the smallest copy of every product photo, and none is heavy', async ( { page : curPagObj } ) => { // What: Laptop Copies Test. Why: PageSpeed's desktop test found product photos sent far larger than their cards, and the busiest ones heavier than they need to be. How: This opens the page at that test's width, loads every card's photo, and checks each one's width and size.
+
+
+	await curPagObj.setViewportSize( { height : 940, width : 1350 } ); // What: Viewport Size Call. Why: PageSpeed's desktop test uses this window on a plain screen. How: This sizes the page.
+
+	await curPagObj.goto( '/' ); // What: Home Open Call. Why: The Products grid is on the home page. How: This loads the root path.
+
+
+	const carImaObj = curPagObj.locator( '#products img[srcset]' ); // What: Card Image Object. Why: Every product card shows one photo. How: This finds them all.
+
+
+	await carImaObj.last().waitFor( { state : 'attached' } ); // What: Cards Rendered Wait. Why: The cards exist only once the script has run. How: This waits for the last one.
+
+
+	const proLisArr = await carImaObj.evaluateAll( ( imaEleArr ) => Promise.all( imaEleArr.map( async ( imaCurEle ) => { // What: Problem List Array. Why: One run should report every wrong copy. How: This loads each card's photo and gives a line for one too wide or too heavy.
+
+
+		const imaObj = imaCurEle as HTMLImageElement; // What: Image Object. Why: The photo's chosen copy is read from it. How: This is the card's image. // What: Type Assertion Note. Why: The locator's elements are typed as plain elements. How: The selector matches only images.
+
+
+		imaObj.loading = 'eager'; // What: Eager Loading Assignment. Why: A photo below the screen waits until it's scrolled near. How: This has it load now.
+
+
+		await imaObj.decode(); // What: Photo Decode Wait. Why: The browser has picked a copy only once it loads one. How: This waits until it's ready.
+
+
+		const filBloObj = await ( await fetch( imaObj.currentSrc ) ).blob(); // What: File Blob Object. Why: The size a visitor downloads is checked. How: This fetches the copy the browser picked.
+		const bitMapObj = await createImageBitmap( filBloObj );               // What: Bitmap Object. Why: An image with sizes reports its drawn width rather than its file's. How: This decodes the file by itself.
+
+
+		const heaLimNum = bitMapObj.height * bitMapObj.width / 6 + 4096; // What: Heavy Limit Number. Why: PageSpeed calls a photo heavy once it's 4 KB over a sixth of a byte per pixel. How: This works that limit out for this file.
+
+
+
+		return bitMapObj.width === 224 && filBloObj.size <= heaLimNum ? '' : `${ imaObj.currentSrc.split( '/' ).pop() } is ${ bitMapObj.width }px wide and ${ filBloObj.size.toLocaleString( 'en-US' ) } bytes`; // What: Copy Problem Return. Why: A failure should name the file. How: This gives a line for a copy too wide or too heavy and nothing otherwise.
+
+
+	} ) ) );
+
+
+	expect( proLisArr.length ).toBeGreaterThan( 0 );       // What: Cards Found Assertion. Why: An empty grid would pass the check below without proving anything. How: This checks at least one card was read.
+	expect( proLisArr.filter( Boolean ) ).toEqual( [] );   // What: Right Copies Assertion. Why: Every card should load the copy its size needs. How: This checks no card gave a line, printing any that did.
+
+
+} );
+
+
+
 test( 'every image tells the browser its true widths', async ( { page : curPagObj } ) => { // What: Image Widths Test. Why: The browser picks a copy from the widths the page claims, before it has the stylesheet or the files. How: This compares each image's sizes with the width it's drawn at across the breakpoints, then each copy's listed width with its file's.
 
 
